@@ -205,6 +205,7 @@
     try { return f && f.contentWindow && f.contentWindow.NaepoQuotePrint; } catch (_) { return null; }
   }
   function renderPreview() {
+    if (!state.current) return; // 견적서 화면을 아직 열지 않음(미리보기 페이지만 먼저 로드된 경우)
     clearTimeout(previewTimer);
     previewTimer = setTimeout(function () {
       var vp = $("qt-preview-viewport");
@@ -245,6 +246,7 @@
 
   function renderStatus(extra) {
     var q = state.current;
+    if (!q) return;
     var el = $("qt-status");
     if (!el) return;
     var txt;

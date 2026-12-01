@@ -19,9 +19,9 @@
     <!-- 외부 CDN 대신 검증된 사본을 직접 호스팅(공급망 변조 위험 제거, CSP script-src 'self') -->
     <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="vendor/pretendard/pretendardvariable-dynamic-subset.css" />
-    <script src="vendor/xlsx-js-style-1.2.0.bundle.js"></script>
-    <script src="vendor/jszip-3.10.1.min.js"></script>
-    <script src="vendor/chart-4.4.0.umd.js"></script>
+    <script src="vendor/xlsx-js-style-1.2.0.bundle.js" defer></script>
+    <script src="vendor/jszip-3.10.1.min.js" defer></script>
+    <script src="vendor/chart-4.4.0.umd.js" defer></script>
     <link rel="stylesheet" href="styles.css?v=v77-18-month-end-print-compact-readable-20260826" />
     <link rel="stylesheet" href="css/quote-sheet.css?v=v80" />
     <link rel="stylesheet" href="css/app-theme.css?v=v80" media="screen" />
@@ -120,13 +120,8 @@
             </div>
           </div>
           <nav class="wrap" aria-label="주 메뉴">
-            <div class="nav-group-label">개요</div>
             <button class="tab on" id="tab-dashboard">
               <i class="fa-solid fa-chart-line"></i> 대시보드
-            </button>
-            <div class="nav-group-label">판매</div>
-            <button class="tab" id="tab-quote">
-              <i class="fa-solid fa-file-invoice"></i> 견적서 작성
             </button>
             <button class="tab" id="tab-form">
               <i class="fa-solid fa-pen-to-square"></i> 거래명세서 작성
@@ -134,24 +129,27 @@
             <button class="tab" id="tab-list">
               <i class="fa-solid fa-folder-open"></i> 거래내역 조회
             </button>
-            <button class="tab" id="tab-customer">
-              <i class="fa-solid fa-address-book"></i> 거래처 & 미수금
-            </button>
             <div class="nav-group-label">재고 · 구매</div>
-            <button class="tab" id="tab-inventory">
-              <i class="fa-solid fa-boxes-stacked"></i> 재고관리 & 입출고대장
+            <button class="tab" id="tab-quote">
+              <i class="fa-solid fa-file-invoice"></i> 견적서
             </button>
             <button class="tab" id="tab-order">
               <i class="fa-solid fa-file-pen"></i> 발주서
             </button>
-            <div class="nav-group-label">정비 · 사업</div>
-            <button class="tab" id="tab-repair">
-              <i class="fa-solid fa-screwdriver-wrench"></i> 접수대장
+            <button class="tab" id="tab-inventory">
+              <i class="fa-solid fa-boxes-stacked"></i> 재고관리 & 입출고대장
             </button>
+            <div class="nav-group-label">사업</div>
             <button class="tab" id="tab-subsidy">
               <i class="fa-solid fa-seedling"></i> 보조사업 관리
             </button>
-            <div class="nav-group-label">정산</div>
+            <div class="nav-group-label">기타</div>
+            <button class="tab" id="tab-customer">
+              <i class="fa-solid fa-address-book"></i> 거래처 & 미수금
+            </button>
+            <button class="tab" id="tab-repair">
+              <i class="fa-solid fa-screwdriver-wrench"></i> 접수대장
+            </button>
             <button class="tab" id="tab-daily">
               <i class="fa-solid fa-clipboard-check"></i> 일일정산서
             </button>
@@ -2336,33 +2334,6 @@
       </div>
     </div>
 
-    <script src="js/00-naepo-core.js?v=v80"></script>
-    <script src="js/10-main.js?v=v80"></script>
-    <script src="js/20-order.js?v=v80"></script>
-    <script src="js/21-mobile-menu-import.js?v=v80"></script>
-    <script src="js/22-repair-log.js?v=v80"></script>
-    <script src="js/23-daily-settlement.js?v=v80"></script>
-    <script src="js/30-report-group-repair.js?v=v80"></script>
-    <script src="js/31-group-select-reset.js?v=v80"></script>
-    <script src="js/32-invoice-print-marker.js?v=v80"></script>
-    <script src="js/33-dashboard-work-alerts.js?v=v80"></script>
-    <script src="js/34-dashboard-alert-popup.js?v=v80"></script>
-    <script src="js/35-ops-admin-inventory.js?v=v80"></script>
-    <script src="js/40-subsidy.js?v=v80"></script>
-    <script src="js/41-subsidy-status-detail.js?v=v80"></script>
-    <script src="js/42-subsidy-contact-date.js?v=v80"></script>
-    <script src="js/43-subsidy-detail-dates.js?v=v80"></script>
-    <script src="js/44-subsidy-machine-office-line.js?v=v80"></script>
-    <script src="js/50-inventory-location-report.js?v=v80"></script>
-    <script src="js/51-subsidy-inventory-fit.js?v=v80"></script>
-    <script src="js/52-subsidy-inventory-timestamps.js?v=v80"></script>
-    <script src="js/53-no-auto-polling.js?v=v80"></script>
-    <script src="js/54-nonghyup-outbound-report.js?v=v80"></script>
-    <script src="js/55-inventory-monthly-filter.js?v=v80"></script>
-    <script src="js/45-subsidy-delete-year.js?v=v80"></script>
-    <script src="js/56-records-monthly-pdf.js?v=v80"></script>
-    <script src="js/quote-sheet.js?v=v80"></script>
-    <script src="js/60-quotation.js?v=v80"></script>
-    <script src="js/70-shell.js?v=v80"></script>
+    <script src="dist/app.min.js?v=2c3e757c07" defer></script>
   </body>
 </html>

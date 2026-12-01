@@ -317,7 +317,13 @@
   function statusCard(title, ok, main, sub) {
     return `<div class="admin-v48-status-card ${ok ? "ok" : "bad"}"><span>${safe(title)}</span><strong>${safe(main || "-")}</strong><small>${safe(sub || "")}</small></div>`;
   }
+  let adminStatusBusy = false, adminTrashBusy = false; // 같은 요청이 겹쳐서 여러 번 나가지 않게
   async function loadAdminBackupStatus() {
+    if (adminStatusBusy) return;
+    adminStatusBusy = true;
+    try { await loadAdminBackupStatusInner(); } finally { adminStatusBusy = false; }
+  }
+  async function loadAdminBackupStatusInner() {
     ensureAdminV48();
     const body = $("admin-v48-backup-body");
     if (!body) return;
@@ -326,8 +332,10 @@
       const data = await adminApi("/api/admin/status");
       const b = data.backupStatus || {};
       body.innerHTML = [
-        statusCard("로컬 자동백업", !b.local?.lastError, b.local?.lastAt ? new Date(b.local.lastAt).toLocaleString("ko-KR") : "대기중", b.local?.lastError || `${b.local?.intervalMinutes || "-"}분 간격`),
-        statusCard("이메일 백업", b.email?.enabled && !b.email?.lastError, b.email?.enabled ? (b.email?.lastAt ? new Date(b.email.lastAt).toLocaleString("ko-KR") : "대기중") : "비활성", b.email?.lastError || `${b.email?.intervalMinutes || "-"}분 간격`),
+        (b.local && b.local.enabled === false
+          ? statusCard("로컬 자동백업", true, "해당 없음", "무료 서버 구성: DB(Neon)에 저장 + 이메일 백업")
+          : statusCard("로컬 자동백업", !b.local?.lastError, b.local?.lastAt ? new Date(b.local.lastAt).toLocaleString("ko-KR") : "대기중", b.local?.lastError || `${b.local?.intervalMinutes || "-"}분 간격`)),
+        statusCard("이메일 백업", b.email?.enabled && !b.email?.lastError, b.email?.enabled ? (b.email?.lastAt ? new Date(b.email.lastAt).toLocaleString("ko-KR") : "대기중") : "비활성", b.email?.lastError || "자료 변경 후 자동 발송"),
         statusCard("PostgreSQL", !!b.postgresReady, b.postgresReady ? "정상 연결" : "JSON 보조 저장", b.postgresLastError || b.storage || ""),
         statusCard("월별백업", !b.monthly?.lastError, b.monthly?.enabled ? (b.monthly?.lastAt ? new Date(b.monthly.lastAt).toLocaleString("ko-KR") : "대기중") : "비활성", b.monthly?.lastError || ""),
       ].join("");
@@ -336,6 +344,11 @@
     }
   }
   async function loadAdminTrash() {
+    if (adminTrashBusy) return;
+    adminTrashBusy = true;
+    try { await loadAdminTrashInner(); } finally { adminTrashBusy = false; }
+  }
+  async function loadAdminTrashInner() {
     ensureAdminV48();
     const body = $("admin-v48-trash-body");
     if (!body) return;
