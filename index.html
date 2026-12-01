@@ -1,0 +1,2368 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <!-- API 서버 주소: 서버를 옮기면 이 값과 아래 CSP connect-src 두 곳만 바꾸면 됩니다 -->
+    <meta name="naepo-api-base" content="https://naepo-back-v2.onrender.com" />
+    <meta http-equiv="Referrer-Policy" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' https://naepo-back-v2.onrender.com; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:"
+    />
+    <meta
+      name="robots"
+      content="noindex, nofollow, noarchive, nosnippet, noimageindex"
+    />
+    <title>내포농기계 거래명세서</title>
+    <!-- 외부 CDN 대신 검증된 사본을 직접 호스팅(공급망 변조 위험 제거, CSP script-src 'self') -->
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="vendor/pretendard/pretendardvariable-dynamic-subset.css" />
+    <script src="vendor/xlsx-js-style-1.2.0.bundle.js"></script>
+    <script src="vendor/jszip-3.10.1.min.js"></script>
+    <script src="vendor/chart-4.4.0.umd.js"></script>
+    <link rel="stylesheet" href="styles.css?v=v77-18-month-end-print-compact-readable-20260826" />
+    <link rel="stylesheet" href="css/quote-sheet.css?v=v80" />
+    <link rel="stylesheet" href="css/app-theme.css?v=v80" media="screen" />
+  </head>
+  <body>
+    <div id="pretty-modal-container">
+      <div class="pretty-modal-box">
+        <div class="pm-icon" id="pm-icon-slot"></div>
+        <div class="pm-title" id="pm-title-slot">안내</div>
+        <div class="pm-text" id="pm-text-slot">내용</div>
+        <div class="pm-btns" id="pm-btns-slot"></div>
+      </div>
+    </div>
+
+    <div id="auth-layer">
+      <div class="auth-visual" aria-hidden="true">
+        <div class="auth-visual-kicker">NAEPO ERP</div>
+        <h2>농기계 판매 · 정비 · 발주를 한 화면에서 관리합니다</h2>
+        <p>관리기, 부품, 거래명세서, 미수금 이력을 안정적으로 기록하는 내포농기계 업무 시스템</p>
+        <div class="auth-machine-card">
+          <div class="auth-machine-icon"><i class="fa-solid fa-tractor"></i></div>
+          <div>
+            <strong>농기계 통합관리</strong>
+            <span>작업 이력과 발주 흐름을 빠르게 확인</span>
+          </div>
+        </div>
+      </div>
+      <div class="auth-box">
+        <div class="auth-logo">
+          <i class="fa-solid fa-wheat-awn"></i>
+          <h2>내포농기계 통합관리</h2>
+          <p>시스템 보호를 위해 비밀번호를 입력하세요</p>
+        </div>
+        <div class="auth-field">
+          <label for="auth-pw">마스터 비밀번호</label>
+          <input
+            type="password"
+            id="auth-pw"
+            placeholder="••••••"
+            autocomplete="current-password"
+            maxlength="64"
+          />
+        </div>
+        <button class="auth-btn" id="auth-submit">시스템 접속하기</button>
+        <div class="auth-server" id="auth-server" aria-live="polite" hidden></div>
+        <div class="auth-request-row">
+          <a href="#" id="password-request-link" class="auth-request-link">발급받기</a>
+        </div>
+        <div class="auth-err" id="auth-err"></div>
+        <div class="auth-lock" id="auth-lock"></div>
+      </div>
+      <div id="password-request-modal" class="password-request-modal" aria-hidden="true">
+        <div class="password-request-box" role="dialog" aria-modal="true" aria-labelledby="password-request-title">
+          <button type="button" class="password-request-close" id="password-request-close" aria-label="닫기">&times;</button>
+          <div class="auth-logo" style="margin-bottom:18px">
+            <i class="fa-solid fa-id-card"></i>
+            <h2 id="password-request-title">비밀번호 발급 요청</h2>
+            <p>이름과 전화번호를 입력하면 관리자 백업 이메일로 요청이 전송됩니다.</p>
+          </div>
+          <div class="auth-field">
+            <label for="password-request-name">이름</label>
+            <input type="text" id="password-request-name" placeholder="이름 입력" maxlength="40" autocomplete="name" />
+          </div>
+          <div class="auth-field">
+            <label for="password-request-phone">전화번호</label>
+            <input type="tel" id="password-request-phone" placeholder="예: 010-0000-0000" maxlength="30" autocomplete="tel" />
+          </div>
+          <div class="auth-err" id="password-request-err" style="margin-top:-4px;margin-bottom:12px"></div>
+          <button type="button" class="auth-btn" id="password-request-submit">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="main-content">
+      <header>
+        <div class="wrap">
+          <div class="header-top">
+            <i class="fa-solid fa-wheat-awn icon-leaf"></i>
+            <div>
+              <h1>내포농기계 ERP</h1>
+              <p>판매 · 재고 · 정비 통합관리</p>
+            </div>
+            <div class="header-btns">
+              <button class="pwchg-btn mobile-menu-btn" id="mobile-menu-toggle" type="button" aria-label="메뉴 열기">
+                <i class="fa-solid fa-bars"></i> 메뉴
+              </button>
+              <button class="pwchg-btn" id="hdr-pwchg">
+                <i class="fa-solid fa-key"></i> 비밀번호 변경
+              </button>
+              <button class="pwchg-btn" id="hdr-admin">
+                <i class="fa-solid fa-user-gear"></i> 관리자 페이지
+              </button>
+              <button class="logout-btn" id="hdr-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> 안전 로그아웃
+              </button>
+            </div>
+          </div>
+          <nav class="wrap" aria-label="주 메뉴">
+            <div class="nav-group-label">개요</div>
+            <button class="tab on" id="tab-dashboard">
+              <i class="fa-solid fa-chart-line"></i> 대시보드
+            </button>
+            <div class="nav-group-label">판매</div>
+            <button class="tab" id="tab-quote">
+              <i class="fa-solid fa-file-invoice"></i> 견적서 작성
+            </button>
+            <button class="tab" id="tab-form">
+              <i class="fa-solid fa-pen-to-square"></i> 거래명세서 작성
+            </button>
+            <button class="tab" id="tab-list">
+              <i class="fa-solid fa-folder-open"></i> 거래내역 조회
+            </button>
+            <button class="tab" id="tab-customer">
+              <i class="fa-solid fa-address-book"></i> 거래처 & 미수금
+            </button>
+            <div class="nav-group-label">재고 · 구매</div>
+            <button class="tab" id="tab-inventory">
+              <i class="fa-solid fa-boxes-stacked"></i> 재고관리 & 입출고대장
+            </button>
+            <button class="tab" id="tab-order">
+              <i class="fa-solid fa-file-pen"></i> 발주서
+            </button>
+            <div class="nav-group-label">정비 · 사업</div>
+            <button class="tab" id="tab-repair">
+              <i class="fa-solid fa-screwdriver-wrench"></i> 접수대장
+            </button>
+            <button class="tab" id="tab-subsidy">
+              <i class="fa-solid fa-seedling"></i> 보조사업 관리
+            </button>
+            <div class="nav-group-label">정산</div>
+            <button class="tab" id="tab-daily">
+              <i class="fa-solid fa-clipboard-check"></i> 일일정산서
+            </button>
+          </nav>
+        </div>
+      </header>
+      <div id="topbar-title" aria-live="polite"></div>
+      <button type="button" id="mobile-menu-floating" class="mobile-menu-floating" aria-label="모바일 메뉴 열기"><i class="fa-solid fa-bars"></i> 메뉴</button>
+      <button type="button" id="mobile-menu-backdrop" class="mobile-menu-backdrop" aria-label="메뉴 닫기"></button>
+
+      <div class="wrap"><div class="msg" id="msg"></div></div>
+
+      <main class="wrap">
+        <div id="page-dashboard">
+          <div class="dash-toolbar">
+            <div class="dash-period-toggle">
+              <button class="dash-ptab on" id="dash-period-week">주별</button>
+              <button class="dash-ptab" id="dash-period-month">월별</button>
+            </div>
+            <div class="dash-period-nav">
+              <button class="dash-nav-btn" id="dash-period-prev">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <span class="dash-period-label" id="dash-period-label">-</span>
+              <button class="dash-nav-btn" id="dash-period-next">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="dash-custom-range" aria-label="대시보드 날짜 직접 설정">
+              <input type="date" id="dash-custom-start" title="시작일" />
+              <span>~</span>
+              <input type="date" id="dash-custom-end" title="종료일" />
+              <button type="button" class="dash-range-btn" id="dash-custom-apply">적용</button>
+              <button type="button" class="dash-range-btn ghost" id="dash-custom-clear">오늘 기준</button>
+            </div>
+            <label
+              style="
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: #475569;
+                cursor: pointer;
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                padding: 6px 12px;
+              "
+            >
+              <input
+                type="checkbox"
+                id="dash-exclude-channel"
+                style="accent-color: #065f46; width: 14px; height: 14px"
+              />
+              계통매출 제외
+            </label>
+          </div>
+          <div class="dash-grid">
+            <div class="dash-card dash-blue">
+              <div class="dash-label">
+                <i class="fa-solid fa-coins"></i>
+                <span id="dash-amount-label">총 거래금액</span>
+              </div>
+              <div class="dash-value" id="dash-month-amount">0원</div>
+            </div>
+            <div class="dash-card dash-green">
+              <div class="dash-label">
+                <i class="fa-solid fa-file-invoice"></i>
+                <span id="dash-count-label">거래건수</span>
+              </div>
+              <div class="dash-value" id="dash-month-count">0건</div>
+            </div>
+            <div class="dash-card dash-red">
+              <div class="dash-label">
+                <i class="fa-solid fa-triangle-exclamation"></i> 재고부족 품목
+              </div>
+              <div class="dash-value" id="dash-low-stock">0개</div>
+            </div>
+            <div class="dash-card dash-purple">
+              <div class="dash-label">
+                <i class="fa-solid fa-building"></i> 전체 등록 거래처
+              </div>
+              <div class="dash-value" id="dash-company-count">0곳</div>
+            </div>
+            <div
+              class="dash-card"
+              style="background: linear-gradient(135deg, #9f1239, #500724)"
+            >
+              <div class="dash-label">
+                <i class="fa-solid fa-circle-exclamation"></i> 미수금 합계
+              </div>
+              <div class="dash-value" id="dash-ar-total">0원</div>
+              <div
+                style="font-size: 11px; opacity: 0.75; margin-top: 4px"
+                id="dash-ar-count"
+              >
+                0건
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top: 16px">
+            <div class="card-title">
+              <i class="fa-solid fa-ranking-star"></i> 거래처별 매출 Top 5
+              <span
+                style="
+                  font-size: 11px;
+                  font-weight: 400;
+                  color: #94a3b8;
+                  margin-left: 6px;
+                "
+                >전체 기간 기준</span
+              >
+            </div>
+            <div
+              id="dash-customer-top"
+              style="display: flex; flex-direction: column; gap: 6px"
+            ></div>
+          </div>
+          <div class="card" style="margin-top: 16px">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 12px;
+              "
+            >
+              <div class="card-title" style="margin-bottom: 0">
+                <i class="fa-solid fa-chart-pie"></i> 분류파트별 매출
+                <span
+                  style="
+                    font-size: 11px;
+                    font-weight: 400;
+                    color: #94a3b8;
+                    margin-left: 6px;
+                  "
+                  >선택 기간 기준 · 다중선택 가능</span
+                >
+              </div>
+              <div
+                class="perpage-pills"
+                style="
+                  background: #f1f5f9;
+                  border-radius: 8px;
+                  padding: 3px;
+                  gap: 2px;
+                  display: flex;
+                "
+              >
+                <button
+                  class="perpage-btn on"
+                  id="cat-view-detail"
+                  style="font-size: 11.5px; padding: 4px 12px"
+                >
+                  세부분류
+                </button>
+                <button
+                  class="perpage-btn"
+                  id="cat-view-main"
+                  style="font-size: 11.5px; padding: 4px 12px"
+                >
+                  대분류
+                </button>
+              </div>
+            </div>
+            <div
+              id="dash-cat-filter"
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-bottom: 12px;
+              "
+            ></div>
+            <div
+              id="dash-cat-body"
+              style="display: flex; flex-wrap: wrap; gap: 10px"
+            ></div>
+          </div>
+
+          <div class="card" style="margin-top: 16px">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 14px;
+              "
+            >
+              <div class="card-title" style="margin-bottom: 0">
+                <i class="fa-solid fa-arrow-trend-up"></i> 부품 출고량 Top 5
+                <span
+                  style="
+                    font-size: 11px;
+                    font-weight: 400;
+                    color: #94a3b8;
+                    margin-left: 6px;
+                  "
+                  >전체 기간 기준</span
+                >
+              </div>
+              <div style="display: flex; gap: 6px">
+                <button
+                  class="dash-ptab on"
+                  id="chart-type-bar"
+                  style="font-size: 11px; padding: 4px 12px"
+                >
+                  막대
+                </button>
+                <button
+                  class="dash-ptab"
+                  id="chart-type-doughnut"
+                  style="font-size: 11px; padding: 4px 12px"
+                >
+                  도넛
+                </button>
+              </div>
+            </div>
+            <div style="position: relative; height: 220px">
+              <canvas id="dash-turnover-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 16px">
+            <div class="card-title">
+              <i class="fa-solid fa-clock-rotate-left"></i> 최근 거래 5건
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <colgroup>
+                  <col style="width: 18%" />
+                  <col style="width: 30%" />
+                  <col style="width: 22%" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>날짜</th>
+                    <th>거래처</th>
+                    <th>지역</th>
+                    <th style="text-align: right">금액</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="page-form" style="display: none">
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-title">공급자 선택 <span class="req">*</span></div>
+            <div class="pills" id="supplier-pills">
+              <button class="pill" data-supplier="naepo">내포농기계</button>
+              <button class="pill" data-supplier="donga">
+                동아아세아농기계
+              </button>
+            </div>
+            <span class="ferr" id="e-supplier"></span>
+            <div
+              class="supplier-bar"
+              id="supplier-bar"
+              style="margin-top: 12px; margin-bottom: 0"
+            >
+              <i class="fa-solid fa-circle-info"></i>
+              <span id="supplier-bar-text"
+                >공급자를 선택해주세요. 선택한 공급자 정보가 명세서·엑셀에
+                반영됩니다.</span
+              >
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">기본 거래 정보</div>
+            <div class="g2">
+              <div class="field">
+                <label>작성일자</label
+                ><input type="date" id="f-date" /><span
+                  class="ferr"
+                  id="e-date"
+                ></span>
+              </div>
+              <div class="field">
+                <label>담당 작성자</label
+                ><input
+                  type="text"
+                  id="f-author"
+                  placeholder="담당자 성명"
+                  maxlength="30"
+                />
+              </div>
+            </div>
+            <div class="field" style="margin-top: 16px">
+              <label for="f-request-note">요청사항 <span style="font-weight: 500; color: #94a3b8">(명세서 표시 · 선택)</span></label>
+              <input
+                type="text"
+                id="f-request-note"
+                placeholder="예: 배송 전 연락, 기화기 세척 포함, 입금 계좌 안내 등"
+                maxlength="80"
+                autocomplete="off"
+              />
+              <p class="hint" style="margin-top: 6px">
+                입력한 내용은 거래명세서의 ‘요청사항’ 칸과 엑셀 출력에 그대로 표시됩니다.
+              </p>
+            </div>
+            <div style="margin-top: 16px">
+              <label
+                style="
+                  font-size: 13px;
+                  font-weight: 600;
+                  color: #334155;
+                  display: block;
+                  margin-bottom: 8px;
+                "
+                >거래 대분류</label
+              >
+              <div class="pills" id="cat-pills">
+                <button class="pill g" data-cat="일반">일반거래</button>
+                <button class="pill" data-cat="계통">계통출하</button>
+                <button class="pill" data-cat="자체">자체조달</button>
+              </div>
+            </div>
+
+            <div
+              id="gen-subs"
+              style="
+                margin-top: 16px;
+                padding-top: 14px;
+                border-top: 1px dashed #e2e8f0;
+              "
+            >
+              <label
+                style="
+                  font-size: 13px;
+                  font-weight: 600;
+                  color: #334155;
+                  display: block;
+                  margin-bottom: 8px;
+                "
+                >일반거래 소분류 카테고리</label
+              >
+              <div class="pills" id="gen-pills">
+                <button class="pill g" data-gen="판매">판매</button>
+                <button class="pill" data-gen="수리">수리</button>
+              </div>
+            </div>
+
+            <div
+              id="kyetong-subs"
+              style="
+                display: none;
+                margin-top: 16px;
+                padding-top: 14px;
+                border-top: 1px dashed #e2e8f0;
+              "
+            >
+              <label
+                style="
+                  font-size: 13px;
+                  font-weight: 600;
+                  color: #334155;
+                  display: block;
+                  margin-bottom: 8px;
+                "
+                >계통출하 소분류</label
+              >
+              <div class="pills" id="kyetong-pills">
+                <button class="pill g" data-kt="중앙회">중앙회</button>
+                <button class="pill" data-kt="중부자재">중부자재유통</button>
+                <button class="pill" data-kt="해당없음">해당없음</button>
+              </div>
+            </div>
+
+            <div
+              id="jache-subs"
+              style="
+                display: none;
+                margin-top: 16px;
+                padding-top: 14px;
+                border-top: 1px dashed #e2e8f0;
+              "
+            >
+              <label
+                style="
+                  font-size: 13px;
+                  font-weight: 600;
+                  color: #334155;
+                  display: block;
+                  margin-bottom: 8px;
+                "
+                >자체조달 소분류</label
+              >
+              <div class="pills" id="jache-pills">
+                <button class="pill g" data-jc="자체구매">자체구매</button>
+              </div>
+            </div>
+
+            <div
+              style="
+                margin-top: 16px;
+                padding-top: 14px;
+                border-top: 1px dashed #e2e8f0;
+              "
+            >
+              <label class="crow"
+                ><input type="checkbox" id="f-isoil" /><i
+                  class="fa-solid fa-gas-pump"
+                  style="color: #475569"
+                ></i>
+                면세 급유기 거래 분할 적용</label
+              >
+              <span class="ferr" id="e-isoil"></span>
+              <div
+                id="oil-subs"
+                style="display: none; margin-top: 10px; margin-left: 26px"
+              >
+                <div class="pills" id="oil-pills">
+                  <button class="pill g" data-oil="중앙회">농협 중앙회</button>
+                  <button class="pill" data-oil="중부자재">중부자재유통</button>
+                  <button class="pill" data-oil="해당없음">해당없음</button>
+                </div>
+              </div>
+              <p class="hint" id="oil-hint">
+                ※ 급유기 옵션은 [계통] 또는 [자체] 분류가 활성화된 상태에서만
+                결합 지정할 수 있습니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">공급받는자 (고객 정보)</div>
+            <div class="g4e">
+              <div class="field">
+                <label>상호 (법인명)</label
+                ><input
+                  type="text"
+                  id="f-company"
+                  list="customer-datalist"
+                  placeholder="개인 및 농업인은 공백 가능"
+                  maxlength="60"
+                /><datalist id="customer-datalist"></datalist>
+              </div>
+              <div class="field">
+                <label>고객 성명</label
+                ><input
+                  type="text"
+                  id="f-name"
+                  placeholder="고객 성명 입력(선택)"
+                  maxlength="30"
+                /><span class="ferr" id="e-name"></span>
+              </div>
+              <div class="field">
+                <label>전화번호</label>
+                <input
+                  type="text"
+                  id="f-phone"
+                  inputmode="tel"
+                  placeholder="010-0000-0000"
+                  maxlength="30"
+                />
+              </div>
+              <div class="field">
+                <label>관할 지역</label>
+                <input
+                  type="text"
+                  id="f-region"
+                  list="region-list"
+                  placeholder="선택 또는 입력(선택)"
+                />
+                <datalist id="region-list">
+                  <option value="구항" />
+                  <option value="홍동" />
+                  <option value="결성" />
+                  <option value="광천" />
+                  <option value="홍성읍" />
+                  <option value="갈산" />
+                  <option value="은하" />
+                  <option value="장곡" />
+                  <option value="서부" />
+                  <option value="금마" />
+                </datalist>
+                <span class="ferr" id="e-region"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">결제 수단</div>
+            <div class="pills" id="payment-pills">
+              <button class="pill" data-pay="현금">
+                <i class="fa-solid fa-money-bill-wave"></i> 현금
+              </button>
+              <button class="pill" data-pay="카드">
+                <i class="fa-solid fa-credit-card"></i> 카드
+              </button>
+              <button class="pill" data-pay="계좌이체">
+                <i class="fa-solid fa-building-columns"></i> 계좌이체
+              </button>
+              <button class="pill" data-pay="외상">
+                <i class="fa-solid fa-file-invoice-dollar"></i> 외상
+              </button>
+            </div>
+            <span
+              style="
+                font-size: 11px;
+                color: #94a3b8;
+                margin-top: 6px;
+                display: block;
+              "
+              >다시 누르면 선택 해제됩니다. 선택하지 않으면 "미기재"로
+              저장됩니다.</span
+            >
+          </div>
+
+          <datalist id="parts-datalist"></datalist>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 10px">
+              거래 품목 목록
+            </div>
+
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                margin-bottom: 14px;
+                flex-wrap: wrap;
+                align-items: center;
+              "
+            >
+              <select
+                id="group-apply-select"
+                style="
+                  font-size: 12.5px;
+                  padding: 7px 10px;
+                  border: 1px solid #cbd5e1;
+                  border-radius: 8px;
+                  color: #334155;
+                  background: #fff;
+                "
+              >
+                <option value="">그룹 선택하여 품목 일괄추가...</option>
+              </select>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-apply-group"
+                style="color: #7c3aed; border-color: #c4b5fd"
+              >
+                <i class="fa-solid fa-layer-group"></i> 그룹 적용
+              </button>
+            </div>
+
+            <div class="items-builder-container" id="items-builder-root"></div>
+
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                margin-bottom: 14px;
+                flex-wrap: wrap;
+                align-items: center;
+              "
+            >
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-add-item-row"
+                style="border-color: #cbd5e1; color: #047857"
+              >
+                <i class="fa-solid fa-plus"></i> 명세 품목 추가하기
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-easy-record-import"
+                style="border-color: #bfdbfe; color: #2563eb"
+              >
+                <i class="fa-solid fa-table-cells"></i> 명세서 빠른입력
+              </button>
+            </div>
+            <div class="preview" id="f-preview" style="display: none">
+              최종 정산 합계 금액 (공급가액 총액 + 세액 총액):
+              <strong id="f-total">0</strong>원
+            </div>
+          </div>
+
+          <div
+            id="edit-mode-banner"
+            style="
+              display: none;
+              background: #ede9fe;
+              color: #5b21b6;
+              border: 1px solid #c4b5fd;
+              border-radius: 10px;
+              padding: 10px 14px;
+              font-size: 12.5px;
+              font-weight: 600;
+              margin-bottom: 10px;
+            "
+          ></div>
+          <div class="actions">
+            <button class="btn btn-o" id="btn-reset">
+              <i class="fa-solid fa-arrow-left"></i> 돌아가기
+            </button>
+            <button class="btn btn-p" id="save-btn">
+              <i class="fa-solid fa-download"></i> 내역 데이터 저장
+            </button>
+          </div>
+        </div>
+
+        <div id="page-list" style="display: none">
+          <div class="card section-filter">
+            <div class="card-title">스마트 필터링</div>
+            <div class="g3">
+              <div class="field">
+                <label>통합 키워드 검색</label>
+                <div class="iw">
+                  <i class="fa-solid fa-magnifying-glass"></i
+                  ><input
+                    type="text"
+                    id="fl-search"
+                    placeholder="상호, 성명, 품목, 담당자, 분류 검색..."
+                    maxlength="50"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label>지역별 분류</label>
+                <div class="iw">
+                  <i class="fa-solid fa-location-dot"></i
+                  ><input
+                    type="text"
+                    id="fl-region"
+                    placeholder="지역명 입력"
+                    maxlength="20"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label>기간별 일자 조회</label>
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <input
+                    type="date"
+                    id="fl-sdate"
+                    style="padding: 8px 10px; font-size: 12px"
+                  />
+                  <span
+                    style="font-size: 12px; color: #64748b; font-weight: bold"
+                    >~</span
+                  >
+                  <input
+                    type="date"
+                    id="fl-edate"
+                    style="padding: 8px 10px; font-size: 12px"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label>거래 대분류</label>
+                <select id="fl-cat">
+                  <option value="">전체 대분류</option>
+                  <option value="일반">일반</option>
+                  <option value="계통">계통</option>
+                  <option value="자체">자체</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>처리 상태</label>
+                <select id="fl-status">
+                  <option value="">전체 상태</option>
+                  <option value="done">완료</option>
+                  <option value="pending">미완료</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>결제 방식</label>
+                <select id="fl-payment">
+                  <option value="">전체 결제</option>
+                  <option value="현금">현금</option>
+                  <option value="카드">카드</option>
+                  <option value="계좌이체">계좌이체</option>
+                  <option value="외상">외상</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="sumbar">
+            <div id="sum-text">검색 결과가 없습니다.</div>
+            <div
+              style="
+                display: flex;
+                gap: 6px;
+                align-items: center;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                margin-left: auto;
+              "
+            >
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-records-del-sel"
+                style="
+                  color: #dc2626;
+                  border-color: #fecaca;
+                  background: #fef2f2;
+                "
+              >
+                <i class="fa-solid fa-trash"></i> 선택삭제
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-settlement-summary"
+                style="
+                  color: #7c3aed;
+                  border-color: #ddd6fe;
+                  background: #f5f3ff;
+                "
+              >
+                <i class="fa-solid fa-calculator"></i> 정산
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-open-daily-report"
+                style="
+                  color: #7c3aed;
+                  border-color: #ddd6fe;
+                  background: #f5f3ff;
+                "
+              >
+                <i class="fa-solid fa-clipboard-check"></i> 일일정산서
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-record-monthly-pdf"
+                style="
+                  color: #b91c1c;
+                  border-color: #fecaca;
+                  background: #fff7f7;
+                "
+                title="거래내역 원본을 기준으로 월말정산 PDF를 출력합니다."
+              >
+                <i class="fa-solid fa-file-pdf"></i> 월말정산 PDF
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-sel-excel"
+                style="
+                  color: #10b981;
+                  border-color: #bbf7d0;
+                  background: #f0fdf4;
+                "
+              >
+                <i class="fa-solid fa-file-excel"></i> 선택 엑셀저장
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-list-print"
+                style="
+                  color: #0284c7;
+                  border-color: #bae6fd;
+                  background: #eff6ff;
+                "
+              >
+                <i class="fa-solid fa-print"></i> 선택 일괄인쇄
+              </button>
+
+              <!-- 백업/복원 도구는 관리자 페이지로 이동했습니다. -->
+            </div>
+          </div>
+
+          <div class="tbl-wrap">
+            <table class="records-table">
+              <thead>
+                <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      id="chk-all"
+                      style="
+                        accent-color: #047857;
+                        cursor: pointer;
+                        width: 15px;
+                        height: 15px;
+                      "
+                    />
+                  </th>
+                  <th data-sort="date" style="cursor: pointer">작성일자</th>
+                  <th data-sort="author" style="cursor: pointer">담당자</th>
+                  <th data-sort="company" style="cursor: pointer">상호/성명</th>
+                  <th data-sort="region" style="cursor: pointer">지역</th>
+                  <th data-sort="part" style="cursor: pointer" title="클릭하면 일반/계통/자체 필터가 바뀝니다">분류 파트</th>
+                  <th data-sort="note" style="cursor: pointer">
+                    대표 품목명 요약
+                  </th>
+                  <th data-sort="status" style="cursor: pointer" title="클릭하면 완료/미완료 필터가 바뀝니다">상태</th>
+                  <th>외상 상태</th>
+                  <th class="tr" data-sort="amount" style="cursor: pointer">
+                    공급가액
+                  </th>
+                  <th class="tr">세액</th>
+                  <th>출력</th>
+                  <th>관리 액션</th>
+                </tr>
+              </thead>
+              <tbody id="list-body"></tbody>
+            </table>
+          </div>
+
+          <div
+            id="perpage-wrap"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: flex-end;
+              margin-bottom: 8px;
+              gap: 6px;
+            "
+          >
+            <span style="font-size: 12px; color: #64748b; font-weight: 500"
+              >페이지당:</span
+            >
+            <div class="perpage-pills" id="perpage-pills">
+              <button class="perpage-btn on" data-n="10">10</button>
+              <button class="perpage-btn" data-n="30">30</button>
+              <button class="perpage-btn" data-n="50">50</button>
+              <button class="perpage-btn" data-n="100">100</button>
+            </div>
+          </div>
+          <div class="pagination-wrap" id="pagination-root"></div>
+
+          <div class="preview-container" id="live-preview-space">
+            <div class="preview-header-bar">
+              <h3>
+                <i class="fa-solid fa-eye"></i> 실시간 거래명세표 프리미엄 양식
+                미리보기 슬롯
+              </h3>
+              <div style="display: flex; gap: 8px">
+                <button
+                  class="btn btn-o btn-sm"
+                  id="btn-print-live-excel"
+                  style="color: #047857; border-color: #cbd5e1"
+                >
+                  <i class="fa-solid fa-print"></i> 브라우저 팝업 인쇄
+                </button>
+                <button
+                  class="btn btn-o btn-sm"
+                  id="btn-download-live-excel"
+                  style="color: #16a34a; border-color: #cbd5e1"
+                >
+                  <i class="fa-solid fa-file-excel"></i> 전용 엑셀 즉시변환
+                </button>
+                <button
+                  class="btn btn-o btn-sm"
+                  id="btn-close-live-preview"
+                  style="color: #64748b; border-color: #cbd5e1"
+                >
+                  <i class="fa-solid fa-xmark"></i> 미리보기 닫기
+                </button>
+              </div>
+            </div>
+            <div class="preview-card" style="position: relative">
+              <div id="premium-injected-frame"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="page-inventory" style="display: none">
+          <!-- 그룹 관리 카드 [신규4] -->
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-title">
+              <i class="fa-solid fa-layer-group"></i> 부품 그룹 관리
+            </div>
+            <p class="hint" style="margin-bottom: 12px">
+              그룹을 만들어 여러 부품을 묶어두면, 거래명세서 작성 시 그룹 선택
+              한 번으로 해당 부품들을 품목에 자동으로 추가할 수 있습니다.
+            </p>
+            <div class="g2" style="margin-bottom: 10px">
+              <div class="field">
+                <label>그룹명 *</label
+                ><input
+                  type="text"
+                  id="group-name"
+                  placeholder="예: 정기점검 기본세트"
+                />
+              </div>
+              <div style="display: flex; align-items: flex-end; gap: 8px">
+                <button class="btn btn-p btn-sm" id="btn-add-group">
+                  <i class="fa-solid fa-plus"></i> 그룹 생성
+                </button>
+              </div>
+            </div>
+            <div
+              id="group-list"
+              style="display: flex; flex-wrap: wrap; gap: 8px"
+            ></div>
+          </div>
+
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-title">
+              <i class="fa-solid fa-circle-plus"></i> 부품(품목) 신규 등록
+            </div>
+            <p class="hint" style="margin-bottom: 12px">
+              ⚠️ 품목명은 거래명세서 작성 시 입력하는
+              <b>품목명과 정확히 일치</b>해야 판매 시 재고가 자동으로
+              차감됩니다.
+            </p>
+            <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn btn-o btn-sm" id="btn-inventory-excel-import" style="border-color:#86efac;color:#047857">
+                <i class="fa-solid fa-file-excel"></i> 엑셀 재고 일괄등록
+              </button>
+              <input type="file" id="inventory-excel-file" accept=".xlsx,.xls,.csv" hidden />
+              <button class="btn btn-o btn-sm" id="btn-easy-inventory-import" style="border-color:#bfdbfe;color:#2563eb">
+                <i class="fa-solid fa-file-import"></i> 텍스트 재고 가져오기
+              </button>
+            </div>
+            <div class="g5e">
+              <div class="field">
+                <label>품목명 *</label
+                ><input type="text" id="part-name" placeholder="예: 오일" />
+              </div>
+              <div class="field">
+                <label>규격</label
+                ><input type="text" id="part-spec" placeholder="예: 1L" />
+              </div>
+              <div class="field">
+                <label>기본 단가</label
+                ><input type="number" id="part-price" placeholder="0" min="0" />
+              </div>
+              <div class="field">
+                <label>초기 재고수량</label
+                ><input type="number" id="part-stock" placeholder="0" min="0" />
+              </div>
+              <div class="field">
+                <label>최소 재고 (경고기준)</label
+                ><input
+                  type="number"
+                  id="part-minstock"
+                  placeholder="0"
+                  min="0"
+                />
+              </div>
+              <div class="field">
+                <label>보관 위치</label
+                ><input type="text" id="part-location" placeholder="예: A-1, 창고 B-2" />
+              </div>
+              <div class="field">
+                <label>물품 구분</label>
+                <select id="part-class">
+                  <option value="일반판매">일반판매</option>
+                  <option value="계통물품">계통물품</option>
+                  <option value="자체물품">자체물품</option>
+                  <option value="수리부품">수리부품</option>
+                  <option value="보조사업">보조사업</option>
+                </select>
+              </div>
+            </div>
+            <button
+              class="btn btn-p"
+              id="btn-add-part"
+              style="margin-top: 12px"
+            >
+              <i class="fa-solid fa-plus"></i> 부품 등록
+            </button>
+            <button
+              class="btn btn-o"
+              id="btn-parts-txt-import"
+              style="
+                margin-top: 12px;
+                margin-left: 8px;
+                color: #7c3aed;
+                border-color: #c4b5fd;
+              "
+            >
+              <i class="fa-solid fa-file-lines"></i> 텍스트 파일 일괄등록
+            </button>
+            <input
+              type="file"
+              id="parts-txt-input"
+              accept=".txt,.csv"
+              style="display: none"
+            />
+            <div style="margin-top: 8px; font-size: 11px; color: #94a3b8">
+              형식: 품목명/규격/기본단가/초기재고/최소재고/보관위치/물품구분 (예:
+              회전자/BC60/5000/1/0/A-1/일반판매)
+            </div>
+            <span class="ferr" id="e-part"></span>
+          </div>
+
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-title">
+              <i class="fa-solid fa-boxes-stacked"></i> 재고 현황
+            </div>
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                flex-wrap: wrap;
+                margin-bottom: 10px;
+              "
+            >
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-parts-del-sel"
+                style="
+                  color: #dc2626;
+                  border-color: #fecaca;
+                  background: #fef2f2;
+                "
+              >
+                <i class="fa-solid fa-trash"></i> 선택삭제
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-parts-excel"
+                style="
+                  color: #047857;
+                  border-color: #a7f3d0;
+                  background: #f0fdf4;
+                "
+              >
+                <i class="fa-solid fa-file-excel"></i> 재고현황 엑셀다운로드
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-inventory-out-report"
+                style="
+                  color: #0f766e;
+                  border-color: #99f6e4;
+                  background: #ecfeff;
+                "
+              >
+                <i class="fa-solid fa-chart-column"></i> 월말정산/재고보고
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-parts-add-to-group"
+                style="
+                  color: #7c3aed;
+                  border-color: #ddd6fe;
+                  background: #faf5ff;
+                "
+              >
+                <i class="fa-solid fa-layer-group"></i> 선택품목 그룹넣기
+              </button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="parts-table">
+                <colgroup>
+                  <col style="width: 3%" />
+                  <col style="width: 16%" />
+                  <col style="width: 10%" />
+                  <col style="width: 9%" />
+                  <col style="width: 9%" />
+                  <col style="width: 9%" />
+                  <col style="width: 8%" />
+                  <col style="width: 8%" />
+                  <col style="width: 8%" />
+                  <col style="width: 20%" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>
+                      <input
+                        type="checkbox"
+                        id="parts-chk-all"
+                        style="
+                          accent-color: #047857;
+                          cursor: pointer;
+                          width: 15px;
+                          height: 15px;
+                        "
+                      />
+                    </th>
+                    <th>품목명</th>
+                    <th>규격</th>
+                    <th>보관위치</th>
+                    <th>물품구분</th>
+                    <th style="text-align: right">단가</th>
+                    <th style="text-align: right">현재 재고</th>
+                    <th style="text-align: right">최소 재고</th>
+                    <th data-sort="status" style="cursor: pointer" title="클릭하면 완료/미완료 필터가 바뀝니다">상태</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="parts-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <i class="fa-solid fa-clipboard-list"></i> 입출고 대장
+            </div>
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                flex-wrap: wrap;
+                margin-bottom: 10px;
+              "
+            >
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-invlog-del-sel"
+                style="
+                  color: #dc2626;
+                  border-color: #fecaca;
+                  background: #fef2f2;
+                "
+              >
+                <i class="fa-solid fa-trash"></i> 선택삭제
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-invlog-excel"
+                style="
+                  color: #047857;
+                  border-color: #a7f3d0;
+                  background: #f0fdf4;
+                "
+              >
+                <i class="fa-solid fa-file-excel"></i> 엑셀다운로드
+              </button>
+              <button
+                class="btn btn-o btn-sm"
+                id="btn-monthly-pdf"
+                style="
+                  color: #7c3aed;
+                  border-color: #c4b5fd;
+                  background: #faf5ff;
+                "
+              >
+                <i class="fa-solid fa-file-pdf"></i> 월말정산 PDF
+              </button>
+              <select
+                id="invlog-filter-month"
+                style="
+                  font-size: 12px;
+                  padding: 5px 8px;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 8px;
+                  color: #475569;
+                "
+              >
+                <option value="">전체 기간</option>
+              </select>
+              <select
+                id="invlog-filter-part"
+                style="
+                  font-size: 12px;
+                  padding: 5px 8px;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 8px;
+                  color: #475569;
+                "
+              >
+                <option value="">전체 품목</option>
+              </select>
+              <select
+                id="invlog-filter-group"
+                style="
+                  font-size: 12px;
+                  padding: 5px 8px;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 8px;
+                  color: #475569;
+                "
+              >
+                <option value="">전체 그룹</option>
+              </select>
+              <select
+                id="invlog-filter-type"
+                style="
+                  font-size: 12px;
+                  padding: 5px 8px;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 8px;
+                  color: #475569;
+                "
+              >
+                <option value="">전체 구분</option>
+                <option value="in">입고만</option>
+                <option value="out">출고만</option>
+                <option value="adjust">보정만</option>
+              </select>
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 5px;
+                  font-size: 12px;
+                  color: #475569;
+                  cursor: pointer;
+                "
+              >
+                <input
+                  type="checkbox"
+                  id="invlog-show-subtotal"
+                  style="accent-color: #047857"
+                />
+                품목별 소계 표시
+              </label>
+            </div>
+            <div
+              id="invlog-summary-bar"
+              style="
+                display: none;
+                background: #f0fdf4;
+                border: 1px solid #bbf7d0;
+                border-radius: 10px;
+                padding: 10px 14px;
+                margin-bottom: 10px;
+                font-size: 12px;
+                color: #065f46;
+                font-weight: 600;
+              "
+            ></div>
+            <div class="tbl-wrap">
+              <table class="invlog-table">
+                <colgroup>
+                  <col style="width: 4%" />
+                  <col style="width: 10%" />
+                  <col style="width: 14%" />
+                  <col style="width: 8%" />
+                  <col style="width: 8%" />
+                  <col style="width: 10%" />
+                  <col style="width: 10%" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>
+                      <input
+                        type="checkbox"
+                        id="invlog-chk-all"
+                        style="
+                          accent-color: #047857;
+                          cursor: pointer;
+                          width: 15px;
+                          height: 15px;
+                        "
+                      />
+                    </th>
+                    <th>날짜</th>
+                    <th>품목명</th>
+                    <th>구분</th>
+                    <th style="text-align: right">수량</th>
+                    <th style="text-align: right">단가</th>
+                    <th style="text-align: right">처리후 재고</th>
+                    <th style="padding-left: 20px">비고</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-log-body"></tbody>
+              </table>
+            </div>
+            <div
+              class="pagination-wrap"
+              id="invlog-pagination"
+              style="margin-top: 8px"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 거래처 & 미수금 탭 [신규] -->
+        <div id="page-customer" style="display: none">
+          <!-- 거래처 등록 -->
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-title">
+              <i class="fa-solid fa-user-plus"></i> 거래처 신규 등록
+            </div>
+            <div class="g3">
+              <div class="field">
+                <label>상호명 (법인/농협 등)</label
+                ><input
+                  type="text"
+                  id="cust-company"
+                  placeholder="예: 갈산농협"
+                />
+              </div>
+              <div class="field">
+                <label>담당자 성명</label
+                ><input type="text" id="cust-name" placeholder="예: 홍길동" />
+              </div>
+              <div class="field">
+                <label>지역</label
+                ><input
+                  type="text"
+                  id="cust-region"
+                  list="region-list2"
+                  placeholder="예: 갈산"
+                />
+                <datalist id="region-list2">
+                  <option value="구항" />
+                  <option value="홍동" />
+                  <option value="결성" />
+                  <option value="광천" />
+                  <option value="홍성읍" />
+                  <option value="갈산" />
+                  <option value="은하" />
+                  <option value="장곡" />
+                </datalist>
+              </div>
+              <div class="field">
+                <label>연락처</label
+                ><input
+                  type="text"
+                  id="cust-phone"
+                  placeholder="010-0000-0000"
+                />
+              </div>
+              <div class="field">
+                <label>메모</label
+                ><input
+                  type="text"
+                  id="cust-memo"
+                  placeholder="참고사항 (선택)"
+                />
+              </div>
+            </div>
+            <button
+              class="btn btn-p"
+              id="btn-add-customer"
+              style="margin-top: 12px"
+            >
+              <i class="fa-solid fa-plus"></i> 거래처 등록
+            </button>
+            <span class="ferr" id="e-customer"></span>
+          </div>
+
+          <!-- 미수금 현황 -->
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-title">
+              <i
+                class="fa-solid fa-circle-exclamation"
+                style="color: #dc2626"
+              ></i>
+              미수금 현황
+              <span
+                id="ar-total-badge"
+                style="
+                  font-size: 12px;
+                  font-weight: 600;
+                  color: #dc2626;
+                  margin-left: 8px;
+                "
+              ></span>
+            </div>
+            <div
+              id="ar-list"
+              style="display: flex; flex-direction: column; gap: 8px"
+            ></div>
+          </div>
+
+          <!-- 거래처 목록 -->
+          <div class="card">
+            <div class="card-title">
+              <i class="fa-solid fa-address-book"></i> 거래처 목록
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <colgroup>
+                  <col style="width: 20%" />
+                  <col style="width: 16%" />
+                  <col style="width: 12%" />
+                  <col style="width: 14%" />
+                  <col style="width: 14%" />
+                  <col style="width: 12%" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>상호명</th>
+                    <th>성명</th>
+                    <th>지역</th>
+                    <th style="text-align: right">총 거래금액</th>
+                    <th style="text-align: right">외상 잔액</th>
+                    <th>연락처</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="customer-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 발주서 탭 -->
+
+        <div id="page-repair" style="display: none">
+          <div class="card repair-card">
+            <div class="card-title">
+              <i class="fa-solid fa-screwdriver-wrench"></i> 농기계 고장 접수대장 작성
+            </div>
+            <p class="hint" style="margin-bottom: 14px">
+              날짜, 모델명, 고객 연락처, 수리내역과 수리비를 기록하고 결제여부를 버튼으로 관리합니다.
+            </p>
+            <div class="repair-import-hero">
+              <button type="button" class="btn btn-p" id="repair-import-records-hero">
+                <i class="fa-solid fa-file-import"></i> 거래내역 일반[수리] 전부 불러오기
+              </button>
+              <span>거래내역에 저장된 <b>일반 [수리]</b> 명세서를 접수대장으로 가져옵니다. 이미 가져온 건은 중복 등록하지 않습니다.</span>
+            </div>
+            <div class="g4 repair-form-grid">
+              <div class="field">
+                <label>날짜 *</label>
+                <input type="date" id="repair-date" />
+              </div>
+              <div class="field">
+                <label>모델명 *</label>
+                <input type="text" id="repair-model" placeholder="예: 80H, 관리기, 트랙터" />
+              </div>
+              <div class="field">
+                <label>성함 *</label>
+                <input type="text" id="repair-name" placeholder="고객 성함" />
+              </div>
+              <div class="field">
+                <label>연락처</label>
+                <input type="text" id="repair-phone" placeholder="010-0000-0000" />
+              </div>
+            </div>
+            <div class="g2" style="margin-top: 12px">
+              <div class="field">
+                <label>수리내역</label>
+                <textarea id="repair-detail" rows="3" placeholder="고장 증상 / 수리 내용 / 맡긴 부품 등"></textarea>
+              </div>
+              <div class="field">
+                <label>수리비</label>
+                <input type="number" id="repair-cost" min="0" step="1000" placeholder="0" />
+              </div>
+            </div>
+            <div class="repair-status-row">
+              <div class="repair-status-box">
+                <label>연락</label>
+                <div class="pill-row" id="repair-contact-pills">
+                  <button type="button" class="pill g" data-value="미연락">미연락</button>
+                  <button type="button" class="pill" data-value="연락완료">연락완료</button>
+                  <button type="button" class="pill" data-value="보류">보류</button>
+                </div>
+              </div>
+              <div class="repair-status-box">
+                <label>결제여부</label>
+                <div class="pill-row" id="repair-paid-pills">
+                  <button type="button" class="pill g" data-value="false">미결제</button>
+                  <button type="button" class="pill" data-value="true">결제완료</button>
+                </div>
+              </div>
+              <div class="repair-status-box">
+                <label>수리상태</label>
+                <div class="pill-row" id="repair-done-pills">
+                  <button type="button" class="pill g" data-value="false">수리미완료</button>
+                  <button type="button" class="pill" data-value="true">수리완료</button>
+                </div>
+              </div>
+            </div>
+            <div class="repair-actions">
+              <button class="btn btn-o" id="repair-reset"><i class="fa-solid fa-rotate-left"></i> 초기화</button>
+              <button class="btn btn-p" id="repair-save"><i class="fa-solid fa-floppy-disk"></i> 접수 저장</button>
+            </div>
+          </div>
+
+          <div class="card repair-card" style="margin-top: 16px">
+            <div class="repair-list-head">
+              <div>
+                <div class="card-title" style="margin-bottom: 2px">
+                  <i class="fa-solid fa-clipboard-list"></i> 접수대장 목록
+                </div>
+                <p class="hint">일자별 / 주차별 / 월별로 정리해서 출력하거나 CSV로 저장할 수 있습니다.</p>
+              </div>
+              <div class="repair-list-actions">
+                <button class="btn btn-o btn-sm" id="repair-refresh"><i class="fa-solid fa-rotate"></i> 새로고침</button>
+                <button class="btn btn-o btn-sm" id="repair-export-csv"><i class="fa-solid fa-file-csv"></i> CSV 저장</button>
+                <button class="btn btn-o btn-sm" id="repair-import-records"><i class="fa-solid fa-file-import"></i> 수리명세 불러오기</button>
+                <button class="btn btn-o btn-sm" id="repair-print"><i class="fa-solid fa-print"></i> 정리 출력</button>
+              </div>
+            </div>
+            <div class="repair-filter-bar">
+              <input type="date" id="repair-filter-start" title="시작일" />
+              <span>~</span>
+              <input type="date" id="repair-filter-end" title="종료일" />
+              <input type="text" id="repair-filter-search" placeholder="모델명/성함/연락처/수리내역 검색" />
+              <select id="repair-filter-paid">
+                <option value="">결제 전체</option>
+                <option value="unpaid">미결제</option>
+                <option value="paid">결제완료</option>
+              </select>
+              <select id="repair-group-by">
+                <option value="date">일자별</option>
+                <option value="week">주차별</option>
+                <option value="month">월별</option>
+              </select>
+              <button class="btn btn-o btn-sm" id="repair-filter-reset">필터 초기화</button>
+            </div>
+            <div class="repair-summary" id="repair-summary">접수 0건 · 미결제 0건 · 수리비 0원</div>
+            <div class="repair-import-inline">
+              <button class="btn btn-p btn-sm" id="repair-import-records-inline"><i class="fa-solid fa-file-import"></i> 거래내역 수리명세 불러오기</button>
+              <span>거래내역 조회에 저장된 <b>분류파트 수리</b> 명세서를 접수대장으로 가져옵니다.</span>
+            </div>
+            <div id="repair-grouped-list" class="repair-grouped-list"></div>
+          </div>
+        </div>
+
+
+
+        <div id="page-subsidy" style="display: none">
+          <div class="subsidy-shell">
+            <div class="subsidy-hero">
+              <div>
+                <div class="daily-eyebrow"><i class="fa-solid fa-seedling"></i> Subsidy Project</div>
+                <h2 id="subsidy-current-title">여성농업 보조사업 관리</h2>
+                <p id="subsidy-current-desc">보조사업을 선택하고, 명단을 엑셀 또는 직접 입력한 뒤 견적서/연락/기대번호/사진/서류/입금/영수증 상태를 관리합니다.</p>
+              </div>
+              <div class="subsidy-actions">
+                <button type="button" class="btn btn-p btn-sm" id="subsidy-add-manual"><i class="fa-solid fa-user-plus"></i> 명단 직접 추가</button>
+                <label class="btn btn-o btn-sm subsidy-import-label">
+                  <i class="fa-solid fa-file-excel"></i> 엑셀 명단 가져오기
+                  <input type="file" id="subsidy-import-file" accept=".xlsx,.xls,.csv" hidden />
+                </label>
+                <button type="button" class="btn btn-o btn-sm" id="subsidy-refresh"><i class="fa-solid fa-rotate"></i> 새로고침</button>
+                <button type="button" class="btn btn-o btn-sm" id="subsidy-csv"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                <button type="button" class="btn btn-o btn-sm" id="subsidy-report-btn"><i class="fa-solid fa-chart-pie"></i> 보고</button>
+                <button type="button" class="btn btn-danger btn-sm" id="subsidy-selected-delete"><i class="fa-solid fa-trash-check"></i> 선택삭제</button>
+              </div>
+            </div>
+
+            <div class="subsidy-project-switcher-v63" id="subsidy-project-switcher-v63"></div>
+
+            <div class="subsidy-summary-grid">
+              <div class="subsidy-summary-card"><span>전체</span><strong id="subsidy-sum-total">0</strong><em>명</em></div>
+              <div class="subsidy-summary-card warn"><span>미처리</span><strong id="subsidy-sum-pending">0</strong><em>건</em></div>
+              <div class="subsidy-summary-card"><span>견적서 미발행</span><strong id="subsidy-sum-quote">0</strong><em>건</em></div>
+              <div class="subsidy-summary-card"><span>미연락</span><strong id="subsidy-sum-contact">0</strong><em>건</em></div>
+              <div class="subsidy-summary-card money"><span>자부담 합계</span><strong id="subsidy-sum-selfpay">0</strong><em>원</em></div>
+            </div>
+
+            <div class="subsidy-filter-bar">
+              <input type="search" id="subsidy-search" placeholder="성명, 연락처, 신청기종, 형식명 검색" />
+              <select id="subsidy-status-filter">
+                <option value="">전체상태</option>
+                <option value="pending">미처리 전체</option>
+                <option value="quote">견적서 미발행</option>
+                <option value="contact">미연락/연락안됨</option>
+                <option value="document">서류 미완료</option>
+                <option value="payment">입금대기</option>
+                <option value="receipt">영수증 미첨부</option>
+                <option value="complete">완료</option>
+              </select>
+              <select id="subsidy-town-filter"><option value="">전체지역</option></select>
+              <select id="subsidy-equipment-filter"><option value="">전체기종</option></select>
+              <select id="subsidy-page-size"><option value="10">10개씩</option><option value="20" selected>20개씩</option><option value="30">30개씩</option><option value="50">50개씩</option></select>
+              <button type="button" class="btn btn-o btn-sm" id="subsidy-filter-clear">필터 초기화</button>
+            </div>
+
+            <div class="subsidy-hint">
+              <b>업무 순서:</b> 견적서 발행 → 연락 → 기대번호 입력 → 물품사진 → 서류완료 → 입금확인 → 영수증첨부 → 완료
+            </div>
+
+            <div class="tbl-wrap subsidy-table-wrap">
+              <table class="subsidy-table">
+                <thead>
+                  <tr>
+                    <th class="subsidy-check-head"><input type="checkbox" id="subsidy-check-all" title="현재 목록 전체 선택" /></th>
+                    <th>연번</th>
+                    <th>지역</th>
+                    <th>성명/연락처/주소/생년월일</th>
+                    <th>신청기종</th>
+                    <th>제조사/형식명</th>
+                    <th class="tr">총사업비</th>
+                    <th class="tr">보조금</th>
+                    <th class="tr">자부담</th>
+                    <th>비고</th>
+                    <th>상태관리</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="subsidy-body">
+                  <tr><td colspan="12" class="empty-td">명단을 가져오면 여기에 표시됩니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="subsidy-pagination-v53" id="subsidy-pagination-v53"></div>
+          </div>
+        </div>
+
+
+        <div id="page-daily-report" style="display: none">
+          <div class="daily-report-shell">
+            <div class="daily-report-hero">
+              <div>
+                <div class="daily-eyebrow"><i class="fa-solid fa-clipboard-check"></i> Daily Settlement Report</div>
+                <h2>일일정산서</h2>
+                <p>선택한 날짜의 거래명세서 내역과 수리접수내역을 함께 정리해서 보고용으로 출력합니다.</p>
+                <small class="daily-delete-guide"><i class="fa-solid fa-circle-info"></i> 정산서 제외는 이 일일정산서에서만 숨기며 거래명세서·접수대장 원본은 그대로 유지됩니다.</small>
+              </div>
+              <div class="daily-report-actions">
+                <input type="date" id="daily-report-date" />
+                <button type="button" class="btn btn-o btn-sm" id="daily-report-today"><i class="fa-solid fa-calendar-day"></i> 오늘</button>
+                <button type="button" class="btn btn-o btn-sm" id="daily-report-refresh"><i class="fa-solid fa-rotate"></i> 새로고침</button>
+                <button type="button" class="btn btn-o btn-sm" id="daily-report-restore-excluded"><i class="fa-solid fa-eye"></i> 제외내역 복원</button>
+                <button type="button" class="btn btn-o btn-sm" id="daily-report-csv"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                <button type="button" class="btn btn-p btn-sm" id="daily-report-print"><i class="fa-solid fa-print"></i> 보고서 출력</button>
+              </div>
+            </div>
+
+            <div class="daily-summary-grid">
+              <div class="daily-summary-card">
+                <span>명세서</span>
+                <strong id="daily-record-count">0건</strong>
+                <small id="daily-record-total">0원</small>
+              </div>
+              <div class="daily-summary-card">
+                <span>현금/카드/계좌</span>
+                <strong id="daily-paid-total">0원</strong>
+                <small id="daily-paid-breakdown">현금 0 · 카드 0 · 계좌 0</small>
+              </div>
+              <div class="daily-summary-card warn">
+                <span>외상/미수</span>
+                <strong id="daily-credit-total">0원</strong>
+                <small id="daily-credit-breakdown">미수 0원</small>
+              </div>
+              <div class="daily-summary-card blue">
+                <span>수리접수</span>
+                <strong id="daily-repair-count">0건</strong>
+                <small id="daily-repair-total">0원</small>
+              </div>
+            </div>
+
+            <div class="daily-report-layout">
+              <section class="card daily-card">
+                <div class="daily-section-head">
+                  <div>
+                    <h3><i class="fa-solid fa-file-invoice-dollar"></i> 명세서 내역</h3>
+                    <p id="daily-record-subtitle">선택 날짜의 거래명세서 목록입니다.</p>
+                  </div>
+                </div>
+                <div class="tbl-wrap daily-table-wrap">
+                  <table class="daily-table">
+                    <thead>
+                      <tr>
+                        <th>거래처</th>
+                        <th>분류</th>
+                        <th>대표 품목</th>
+                        <th>결제</th>
+                        <th class="tr">공급가액</th>
+                        <th class="tr">세액</th>
+                        <th class="tr">합계</th>
+                        <th>외상상태</th>
+                        <th class="daily-manage-head">관리</th>
+                      </tr>
+                    </thead>
+                    <tbody id="daily-record-body">
+                      <tr><td colspan="9" class="empty-td">내역이 없습니다.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="card daily-card">
+                <div class="daily-section-head">
+                  <div>
+                    <h3><i class="fa-solid fa-screwdriver-wrench"></i> 수리접수내역</h3>
+                    <p id="daily-repair-subtitle">선택 날짜의 접수대장 목록입니다.</p>
+                  </div>
+                </div>
+                <div class="tbl-wrap daily-table-wrap">
+                  <table class="daily-table">
+                    <thead>
+                      <tr>
+                        <th>모델명</th>
+                        <th>성함</th>
+                        <th>연락처</th>
+                        <th>수리내역</th>
+                        <th class="tr">수리비</th>
+                        <th>연락</th>
+                        <th>결제</th>
+                        <th class="daily-manage-head">관리</th>
+                      </tr>
+                    </thead>
+                    <tbody id="daily-repair-body">
+                      <tr><td colspan="8" class="empty-td">접수 내역이 없습니다.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="card daily-card daily-note-card">
+                <div class="daily-section-head">
+                  <div>
+                    <h3><i class="fa-solid fa-pen"></i> 보고 메모</h3>
+                    <p>출력할 보고서에 같이 들어갈 메모를 작성할 수 있습니다.</p>
+                  </div>
+                </div>
+                <textarea id="daily-report-memo" placeholder="예: 특이사항, 입금 예정, 미수금 확인사항 등을 적어주세요."></textarea>
+              </section>
+            </div>
+
+            <div id="daily-report-print-source" style="display:none"></div>
+          </div>
+        </div>
+
+        <div id="page-order" style="display: none">
+          <div class="order-layout">
+            <section class="card order-editor-card">
+              <div class="card-title">
+                <i class="fa-solid fa-file-pen"></i> 발주 및 구매 품의서 작성
+              </div>
+              <div class="g2">
+                <div class="field">
+                  <label>제목 <span class="req">*</span></label
+                  ><input
+                    type="text"
+                    id="order-title"
+                    placeholder="예: 부품 구매 발주"
+                    maxlength="80"
+                  />
+                </div>
+                <div class="field">
+                  <label>시행일자 <span class="req">*</span></label
+                  ><input type="date" id="order-date" />
+                </div>
+              </div>
+              <div class="g3" style="margin-top: 14px">
+                <div class="field span2">
+                  <label>구입 목적</label
+                  ><input
+                    type="text"
+                    id="order-purpose"
+                    placeholder="예: 수리용 부품 재고 확보"
+                    maxlength="160"
+                  />
+                </div>
+                <div class="field">
+                  <label>작성자</label
+                  ><input
+                    type="text"
+                    id="order-author"
+                    placeholder="작성자"
+                    maxlength="30"
+                  />
+                </div>
+              </div>
+              <div class="field" style="margin-top: 14px">
+                <label>특이사항</label
+                ><input
+                  type="text"
+                  id="order-memo"
+                  placeholder="특이사항 또는 전달사항"
+                  maxlength="200"
+                />
+              </div>
+
+              <div class="order-items-head">
+                <strong
+                  ><i class="fa-solid fa-list-check"></i> 품목 입력</strong
+                >
+                <button
+                  type="button"
+                  class="btn btn-o btn-sm"
+                  id="order-add-row"
+                >
+                  <i class="fa-solid fa-plus"></i> 행 추가
+                </button>
+              </div>
+              <div class="tbl-wrap order-input-table-wrap">
+                <table class="order-input-table">
+                  <colgroup>
+                    <col />
+                    <col style="width: 22%" />
+                    <col style="width: 11%" />
+                    <col style="width: 16%" />
+                    <col style="width: 17%" />
+                    <col style="width: 52px" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>품목</th>
+                      <th>규격</th>
+                      <th>수량</th>
+                      <th>단가</th>
+                      <th>금액<br /><small>부가세포함</small></th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="order-item-body"></tbody>
+                </table>
+              </div>
+              <div class="order-total-line">
+                합계 <strong id="order-total">0</strong> 원
+              </div>
+              <div class="actions order-actions">
+                <button type="button" class="btn btn-o" id="order-reset">
+                  <i class="fa-solid fa-rotate-left"></i> 초기화
+                </button>
+                <button type="button" class="btn btn-o" id="order-print">
+                  <i class="fa-solid fa-print"></i> 인쇄
+                </button>
+                <button type="button" class="btn btn-o" id="order-preview-open" style="display: none">
+                  <i class="fa-solid fa-eye"></i> 미리보기 열기
+                </button>
+                <button type="button" class="btn btn-p" id="order-save">
+                  <i class="fa-solid fa-floppy-disk"></i> 발주서 저장
+                </button>
+              </div>
+            </section>
+
+            <section class="card order-preview-card" id="order-preview-card">
+              <div class="card-title order-preview-title">
+                <span><i class="fa-solid fa-eye"></i> 발주서 미리보기</span>
+                <button type="button" class="btn btn-o btn-sm" id="order-preview-close">
+                  <i class="fa-solid fa-xmark"></i> 닫기
+                </button>
+              </div>
+              <div id="order-preview" class="order-sheet"></div>
+            </section>
+          </div>
+
+          <section class="card order-history-card">
+            <div class="card-title">
+              <i class="fa-solid fa-clock-rotate-left"></i> 발주서 기록
+            </div>
+            <div class="order-history-toolbar">
+              <button type="button" class="btn btn-o btn-sm" id="order-refresh">
+                <i class="fa-solid fa-arrows-rotate"></i> 새로고침
+              </button>
+              <input type="text" id="order-filter-search" class="order-history-filter-input" placeholder="제목/목적/작성자/품목 검색" />
+              <input type="date" id="order-filter-start" class="order-history-filter-input order-date-filter" title="시작일" />
+              <span class="order-filter-sep">~</span>
+              <input type="date" id="order-filter-end" class="order-history-filter-input order-date-filter" title="종료일" />
+              <select id="order-filter-arrival" class="order-history-filter-input order-arrival-filter">
+                <option value="">전체</option>
+                <option value="pending">미도착</option>
+                <option value="done">도착완료</option>
+              </select>
+              <button type="button" class="btn btn-o btn-sm" id="order-filter-reset">필터 초기화</button>
+              <span id="order-history-summary">저장된 발주서 0건</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="order-history-table">
+                <colgroup>
+                  <col style="width: 13%" />
+                  <col />
+                  <col style="width: 14%" />
+                  <col style="width: 16%" />
+                  <col style="width: 25%" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>시행일자</th>
+                    <th>제목</th>
+                    <th>작성자</th>
+                    <th style="text-align: right">금액</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="order-history-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <!-- ============================================================
+             견적서 작성 (v80 신규) — 견적서.hwp 양식 그대로 A4 출력
+             견적 저장은 재고·매출·미수금·보조사업에 영향을 주지 않습니다.
+             ============================================================ -->
+        <div id="page-quote" class="qt-page" style="display: none">
+          <div class="qt-pagehead">
+            <div>
+              <h2 class="qt-title">견적서</h2>
+              <p class="qt-sub">견적서.hwp 양식 그대로 A4로 출력합니다. 저장해도 재고·매출·미수금에는 반영되지 않습니다.</p>
+            </div>
+            <div class="qt-viewswitch" role="tablist" aria-label="견적서 화면 전환">
+              <button type="button" class="qt-seg on" id="qt-view-edit" role="tab" aria-selected="true">작성</button>
+              <button type="button" class="qt-seg" id="qt-view-list" role="tab" aria-selected="false">견적 목록 <span class="qt-count" id="qt-count">0</span></button>
+            </div>
+          </div>
+
+          <div id="qt-draft-banner" class="qt-banner" hidden>
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            <span id="qt-draft-text">임시 저장된 작성 내용이 있습니다.</span>
+            <button type="button" class="qt-btn qt-btn-sm" id="qt-draft-restore">불러오기</button>
+            <button type="button" class="qt-btn qt-btn-sm qt-btn-ghost" id="qt-draft-discard">버리기</button>
+          </div>
+
+          <!-- 작성 화면 -->
+          <section id="qt-editor" class="qt-editor">
+            <div class="qt-toolbar">
+              <div class="qt-toolbar-left">
+                <button type="button" class="qt-btn qt-btn-ghost" id="qt-new"><i class="fa-solid fa-plus" aria-hidden="true"></i> 새 견적</button>
+                <button type="button" class="qt-btn qt-btn-ghost" id="qt-copy"><i class="fa-regular fa-copy" aria-hidden="true"></i> 복사해서 새로 작성</button>
+                <button type="button" class="qt-btn qt-btn-ghost qt-danger" id="qt-delete"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> 삭제</button>
+              </div>
+              <div class="qt-toolbar-right">
+                <span class="qt-status" id="qt-status" aria-live="polite">새 견적</span>
+                <button type="button" class="qt-btn" id="qt-print"><i class="fa-solid fa-print" aria-hidden="true"></i> 인쇄 / PDF</button>
+                <button type="button" class="qt-btn qt-btn-primary" id="qt-save"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> 저장 <kbd>Ctrl+S</kbd></button>
+              </div>
+            </div>
+
+            <div class="qt-grid">
+              <div class="qt-col-form">
+                <div class="qt-card">
+                  <div class="qt-card-head"><h3>공급자</h3>
+                    <button type="button" class="qt-link" id="qt-supplier-toggle" aria-expanded="false" aria-controls="qt-supplier-fields">공급자 정보 수정</button>
+                  </div>
+                  <div class="qt-supplier-pick" role="radiogroup" aria-label="상호 선택">
+                    <button type="button" class="qt-chip on" data-supplier="naepo" role="radio" aria-checked="true">내포농기계</button>
+                    <button type="button" class="qt-chip" data-supplier="donga" role="radio" aria-checked="false">동아아세아홍성대리점</button>
+                  </div>
+                  <div class="qt-supplier-summary" id="qt-supplier-summary"></div>
+                  <div class="qt-supplier-fields" id="qt-supplier-fields" hidden>
+                    <div class="qt-fields">
+                      <label class="qt-field"><span>등록번호</span><input id="qt-s-regNo" maxlength="40" autocomplete="off" /></label>
+                      <label class="qt-field"><span>상호</span><input id="qt-s-company" maxlength="60" autocomplete="off" /></label>
+                      <label class="qt-field"><span>성명</span><input id="qt-s-ceo" maxlength="40" autocomplete="off" /></label>
+                      <label class="qt-field qt-span2"><span>주소</span><input id="qt-s-address" maxlength="120" autocomplete="off" /></label>
+                      <label class="qt-field"><span>이메일</span><input id="qt-s-email" maxlength="80" autocomplete="off" /></label>
+                      <label class="qt-field"><span>전화/팩스</span><input id="qt-s-telFax" maxlength="60" autocomplete="off" /></label>
+                    </div>
+                    <div class="qt-hint">이 견적서에만 적용됩니다. <button type="button" class="qt-link" id="qt-supplier-default">이 내용을 이 상호의 기본값으로 저장</button></div>
+                  </div>
+                </div>
+
+                <div class="qt-card">
+                  <div class="qt-card-head"><h3>견적 정보</h3></div>
+                  <div class="qt-fields">
+                    <label class="qt-field"><span>발행일자</span><input type="date" id="qt-issueDate" /></label>
+                    <label class="qt-field"><span>번호 <small>(견적 관리번호)</small></span>
+                      <span class="qt-inline"><input id="qt-quoteNo" maxlength="40" autocomplete="off" placeholder="저장 시 자동 부여" /><button type="button" class="qt-btn qt-btn-sm qt-btn-ghost" id="qt-quoteNo-auto" title="자동 번호">자동</button></span>
+                    </label>
+                    <label class="qt-field qt-span2"><span>받는 분</span>
+                      <span class="qt-inline"><input id="qt-customerName" maxlength="60" autocomplete="off" placeholder="예: 홍길동" list="qt-customer-list" /><em class="qt-suffix">님 귀하</em></span>
+                    </label>
+                  </div>
+                  <datalist id="qt-customer-list"></datalist>
+                </div>
+
+                <div class="qt-card">
+                  <div class="qt-card-head"><h3>견적 품목</h3>
+                    <span class="qt-hint">금액은 수량 × 단가로 자동 계산되며, 금액 칸에 직접 입력하면 <b>수동</b>으로 바뀝니다.</span>
+                  </div>
+                  <div class="qt-table-wrap">
+                    <table class="qt-items" id="qt-items">
+                      <thead><tr>
+                        <th class="qt-c-no">번호</th><th>기종</th><th>형식명</th><th>규격</th>
+                        <th class="qt-c-num">수량</th><th class="qt-c-money">단가</th><th class="qt-c-money">금액</th><th>비고</th><th class="qt-c-act"><span class="qt-sr">행 삭제</span></th>
+                      </tr></thead>
+                      <tbody id="qt-items-body"></tbody>
+                    </table>
+                  </div>
+                  <datalist id="qt-part-list"></datalist>
+                  <div class="qt-items-foot">
+                    <button type="button" class="qt-btn qt-btn-sm" id="qt-add-row"><i class="fa-solid fa-plus" aria-hidden="true"></i> 행 추가</button>
+                    <span class="qt-hint">기본 18행(양식 그대로). 19행부터는 다음 장에 이어서 인쇄됩니다.</span>
+                  </div>
+                  <div class="qt-total">
+                    <span>합계금액</span>
+                    <strong id="qt-total-num">0원</strong>
+                    <em id="qt-total-krw">금 정</em>
+                  </div>
+                </div>
+
+                <div class="qt-card">
+                  <div class="qt-card-head"><h3>하단 공란 <small>(비고·조건·안내)</small></h3></div>
+                  <textarea id="qt-memo" rows="5" maxlength="2000" placeholder="비워 두면 인쇄물에서도 넓은 빈칸으로 유지됩니다.&#10;예) ※ 부가세 별도  ※ 견적 유효기간 30일"></textarea>
+                </div>
+              </div>
+
+              <div class="qt-col-preview">
+                <div class="qt-card qt-preview-card">
+                  <div class="qt-card-head"><h3>인쇄 미리보기 <small>A4</small></h3>
+                    <button type="button" class="qt-link" id="qt-preview-toggle" aria-expanded="true">접기</button>
+                  </div>
+                  <div class="qt-preview-viewport" id="qt-preview-viewport"><iframe class="qt-preview-scale" id="qt-preview" src="quote-print.html?v=v80&amp;mode=preview" title="견적서 인쇄 미리보기" tabindex="-1" scrolling="no"></iframe></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 목록 화면 -->
+          <section id="qt-list" class="qt-list" hidden>
+            <div class="qt-card">
+              <div class="qt-filters">
+                <label class="qt-field qt-grow"><span>검색</span><input type="search" id="qt-search" placeholder="받는 분, 견적번호, 기종·형식명" autocomplete="off" /></label>
+                <label class="qt-field"><span>시작일</span><input type="date" id="qt-from" /></label>
+                <label class="qt-field"><span>종료일</span><input type="date" id="qt-to" /></label>
+              </div>
+              <div class="qt-table-wrap">
+                <table class="qt-list-table">
+                  <thead><tr><th>발행일자</th><th>번호</th><th>받는 분</th><th>공급자</th><th class="qt-c-num">품목</th><th class="qt-c-money">합계금액</th><th>수정</th><th class="qt-c-act">작업</th></tr></thead>
+                  <tbody id="qt-list-body"><tr><td colspan="8" class="qt-empty">불러오는 중…</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+
+    <div id="easy-import-modal" class="import-modal" aria-hidden="true">
+      <div class="import-modal-box">
+        <div class="import-modal-head">
+          <div>
+            <h2 id="easy-import-title"><i class="fa-solid fa-file-import"></i> 데이터 가져오기</h2>
+            <p id="easy-import-desc">텍스트를 붙여넣고 미리보기 후 적용하세요.</p>
+          </div>
+          <button type="button" class="btn btn-o btn-sm" id="easy-import-close"><i class="fa-solid fa-xmark"></i> 닫기</button>
+        </div>
+        <textarea id="easy-import-text" class="import-textarea" spellcheck="false"></textarea>
+        <div class="import-modal-actions">
+          <button type="button" class="btn btn-o btn-sm" id="easy-import-sample"><i class="fa-solid fa-lightbulb"></i> 예시 넣기</button>
+          <button type="button" class="btn btn-o btn-sm" id="easy-import-preview"><i class="fa-solid fa-eye"></i> 미리보기</button>
+          <button type="button" class="btn btn-p btn-sm" id="easy-import-apply" disabled><i class="fa-solid fa-check"></i> 적용</button>
+        </div>
+        <div id="easy-import-result" class="import-result"></div>
+      </div>
+    </div>
+
+    <div id="print-overlay">
+      <div class="psheet">
+        <div class="pbtns">
+          <button class="btn btn-p" id="btn-print-submit">
+            <i class="fa-solid fa-print"></i> 인쇄 실행
+          </button>
+          <button class="btn btn-o" id="btn-print-pdf" style="color: #2563eb">
+            <i class="fa-solid fa-file-pdf"></i> PDF 저장
+          </button>
+          <button class="btn btn-o" id="btn-print-supplier" style="color: #dc2626">
+            공급자만
+          </button>
+          <button class="btn btn-o" id="btn-print-receiver" style="color: #2563eb">
+            공급받는자만
+          </button>
+          <button class="btn btn-o" id="btn-print-excel" style="color: #047857">
+            <i class="fa-solid fa-file-excel"></i> 해당본 엑셀 단독출력
+          </button>
+          <button class="btn btn-o" id="btn-print-close">
+            <i class="fa-solid fa-xmark"></i> 닫기
+          </button>
+        </div>
+        <div id="print-target-area"></div>
+      </div>
+    </div>
+
+    <div id="pwd-overlay">
+      <div class="pwd-box">
+        <div class="auth-logo" style="margin-bottom: 20px">
+          <i
+            class="fa-solid fa-shield-halved"
+            style="color: #0284c7; font-size: 36px"
+          ></i>
+          <h2 style="font-size: 17px; margin-top: 10px">
+            마스터 비밀번호 변경
+          </h2>
+        </div>
+        <div class="auth-field" style="margin-bottom: 14px">
+          <label>기존 비밀번호 인증</label>
+          <input type="password" id="pw-old" placeholder="기존 암호" />
+        </div>
+        <div class="auth-field" style="margin-bottom: 18px">
+          <label>새 비밀번호 설정</label>
+          <input type="password" id="pw-new" placeholder="새 암호" />
+        </div>
+        <div class="auth-err" id="pwd-err" style="margin-bottom: 14px"></div>
+        <div style="display: flex; gap: 8px">
+          <button class="btn btn-o" id="btn-pwd-cancel" style="flex: 1">
+            취소
+          </button>
+          <button
+            class="btn btn-p"
+            id="btn-pwd-submit"
+            style="flex: 1; background: #0284c7"
+          >
+            변경 승인
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="admin-overlay">
+      <div class="pwd-box admin-box">
+        <div class="admin-head">
+          <div class="auth-logo" style="margin-bottom: 0">
+            <i class="fa-solid fa-user-gear" style="color:#0284c7;font-size:34px"></i>
+            <h2 style="font-size:17px;margin-top:10px">관리자 페이지</h2>
+          </div>
+          <button class="btn btn-o btn-sm" id="btn-admin-close"><i class="fa-solid fa-xmark"></i> 닫기</button>
+        </div>
+
+        <div id="admin-login-box">
+          <div class="auth-field" style="margin-bottom:14px">
+            <label>관리자 비밀번호</label>
+            <input type="password" id="admin-pw" placeholder="관리자 비밀번호" autocomplete="off" />
+          </div>
+          <div class="auth-err" id="admin-err" style="margin-bottom:14px"></div>
+          <button class="btn btn-p" id="btn-admin-login" style="width:100%;background:#0284c7">
+            <i class="fa-solid fa-unlock-keyhole"></i> 관리자 인증
+          </button>
+        </div>
+
+        <div id="admin-panel" style="display:none">
+          <div class="admin-section">
+            <h3><i class="fa-solid fa-database"></i> 수동백업</h3>
+            <p>거래내역 페이지에서 제거한 백업/복원 도구를 관리자 전용으로 이동했습니다.</p>
+            <div class="admin-tool-grid">
+              <button class="admin-tool-btn" id="admin-btn-csv-backup"><i class="fa-solid fa-file-csv"></i><span>CSV 백업</span><small>CSV 묶음 ZIP 다운로드</small></button>
+              <button class="admin-tool-btn" id="admin-btn-full-backup"><i class="fa-solid fa-box-archive"></i><span>전체백업 다운로드</span><small>JSON + SQL + CSV ZIP 묶음</small></button>
+              <button class="admin-tool-btn" id="admin-btn-restore"><i class="fa-solid fa-cloud-arrow-up"></i><span>백업파일 복원</span><small>JSON / SQL 백업 미리보기 후 복원</small></button>
+              <button class="admin-tool-btn" id="admin-btn-email-backup"><i class="fa-solid fa-envelope-circle-check"></i><span>수동 이메일 백업</span><small>백업 메일 즉시 전송</small></button>
+              <button class="admin-tool-btn" id="admin-btn-save-current"><i class="fa-solid fa-floppy-disk"></i><span>현재 데이터 전체저장</span><small>삭제/수정된 현재 상태를 JSON + PostgreSQL에 강제 반영</small></button>
+            </div>
+            <input type="file" id="admin-restore-file-input" accept=".json,.sql,application/json,text/plain,application/sql" style="display:none" />
+          </div>
+
+          <div class="admin-section">
+            <div class="admin-log-head">
+              <div>
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> 작업 행동 로그</h3>
+                <p>인쇄, 조회, 재고등록, 그룹수정 등 작업 기록을 최근순으로 표시합니다.</p>
+              </div>
+              <div class="admin-log-actions">
+                <button class="btn btn-o btn-sm" id="admin-btn-log-refresh"><i class="fa-solid fa-rotate"></i> 새로고침</button>
+                <button class="btn btn-o btn-sm" id="admin-btn-log-csv"><i class="fa-solid fa-file-csv"></i> 로그 CSV</button>
+                <button class="btn btn-o btn-sm" id="admin-btn-log-json"><i class="fa-solid fa-code"></i> 로그 JSON</button>
+              </div>
+            </div>
+            <div class="admin-log-table-wrap">
+              <table class="admin-log-table">
+                <thead><tr><th>시간</th><th>작업</th><th>상세</th><th>상태</th></tr></thead>
+                <tbody id="admin-action-log-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [신규] 접속 IP 로그 — 일반 메뉴에 노출되지 않음. Ctrl+Shift+L 단축키로만 열림 -->
+    <div id="alog-overlay">
+      <div class="alog-box">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+          "
+        >
+          <h2 style="font-size: 16px">
+            <i class="fa-solid fa-user-secret"></i> 접속 IP 로그 (관리자 전용)
+          </h2>
+          <button class="btn btn-o btn-sm" id="btn-alog-close">
+            <i class="fa-solid fa-xmark"></i> 닫기
+          </button>
+        </div>
+        <div class="tbl-wrap" style="max-height: 70vh; overflow-y: auto">
+          <table>
+            <colgroup>
+              <col style="width: 16%" />
+              <col style="width: 8%" />
+              <col style="width: 8%" />
+              <col style="width: 30%" />
+              <col style="width: 8%" />
+              <col />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>시간</th>
+                <th>IP</th>
+                <th>메서드</th>
+                <th>경로</th>
+                <th data-sort="status" style="cursor: pointer" title="클릭하면 완료/미완료 필터가 바뀝니다">상태</th>
+                <th>User-Agent</th>
+              </tr>
+            </thead>
+            <tbody id="alog-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/00-naepo-core.js?v=v80"></script>
+    <script src="js/10-main.js?v=v80"></script>
+    <script src="js/20-order.js?v=v80"></script>
+    <script src="js/21-mobile-menu-import.js?v=v80"></script>
+    <script src="js/22-repair-log.js?v=v80"></script>
+    <script src="js/23-daily-settlement.js?v=v80"></script>
+    <script src="js/30-report-group-repair.js?v=v80"></script>
+    <script src="js/31-group-select-reset.js?v=v80"></script>
+    <script src="js/32-invoice-print-marker.js?v=v80"></script>
+    <script src="js/33-dashboard-work-alerts.js?v=v80"></script>
+    <script src="js/34-dashboard-alert-popup.js?v=v80"></script>
+    <script src="js/35-ops-admin-inventory.js?v=v80"></script>
+    <script src="js/40-subsidy.js?v=v80"></script>
+    <script src="js/41-subsidy-status-detail.js?v=v80"></script>
+    <script src="js/42-subsidy-contact-date.js?v=v80"></script>
+    <script src="js/43-subsidy-detail-dates.js?v=v80"></script>
+    <script src="js/44-subsidy-machine-office-line.js?v=v80"></script>
+    <script src="js/50-inventory-location-report.js?v=v80"></script>
+    <script src="js/51-subsidy-inventory-fit.js?v=v80"></script>
+    <script src="js/52-subsidy-inventory-timestamps.js?v=v80"></script>
+    <script src="js/53-no-auto-polling.js?v=v80"></script>
+    <script src="js/54-nonghyup-outbound-report.js?v=v80"></script>
+    <script src="js/55-inventory-monthly-filter.js?v=v80"></script>
+    <script src="js/45-subsidy-delete-year.js?v=v80"></script>
+    <script src="js/56-records-monthly-pdf.js?v=v80"></script>
+    <script src="js/quote-sheet.js?v=v80"></script>
+    <script src="js/60-quotation.js?v=v80"></script>
+    <script src="js/70-shell.js?v=v80"></script>
+  </body>
+</html>

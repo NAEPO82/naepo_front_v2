@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>견적서 인쇄</title>
+    <link rel="stylesheet" href="css/quote-sheet.css?v=v80" />
+    <style>
+      @media screen { body { margin: 0; background: #e5e7eb; } .quote-sheet .qs-page { margin: 12px auto; box-shadow: 0 1px 4px rgba(0,0,0,.25); } }
+      @media screen { html.qp-preview, html.qp-preview body { background: transparent; overflow: hidden; } html.qp-preview .quote-sheet .qs-page { margin: 0 0 12px 0; box-shadow: 0 0 0 1px #d0d5dd; } }
+    </style>
+  </head>
+  <body>
+    <div id="sheet-root"></div>
+    <script src="js/quote-sheet.js?v=v80"></script>
+    <script src="js/quote-print.js?v=v80"></script>
+  </body>
+</html>

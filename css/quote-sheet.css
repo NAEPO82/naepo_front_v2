@@ -1,0 +1,89 @@
+/* ============================================================
+ * 견적서 A4 양식 (견적서.hwp 재현) — 화면 미리보기·인쇄 공용
+ * 글꼴: 원본과 같은 함초롬바탕(제목)·굴림(본문). 없으면 바탕/돋움 계열로 대체.
+ * ============================================================ */
+.quote-sheet {
+  --qs-thin: 1px;
+  --qs-mid: 0.3mm;
+  --qs-dbl: 0.7mm;
+  color: #000;
+  font-family: "굴림", Gulim, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.quote-sheet .qs-page {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  padding: 20mm 15mm 15mm 15mm;
+  background: #fff;
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+}
+.quote-sheet .qs-page:last-child { page-break-after: auto; break-after: auto; }
+.quote-sheet .qs-table {
+  width: 178.44mm;
+  margin-left: 1mm;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11pt;
+  font-weight: bold;
+  line-height: 1.25;
+}
+.quote-sheet .qs-table td,
+.quote-sheet .qs-table th {
+  border: var(--qs-mid) solid #000;
+  padding: 0.5mm 0.6mm;
+  text-align: center;
+  vertical-align: middle;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.quote-sheet .qs-title {
+  font-family: "함초롬바탕", "HCR Batang", "바탕", Batang, "Nanum Myeongjo", serif;
+  font-size: 24pt;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  border: var(--qs-thin) solid #000 !important;
+  padding: 0.5mm 1.8mm;
+}
+.quote-sheet .qs-label,
+.quote-sheet .qs-val { font-size: 11pt; }
+.quote-sheet .qs-s10 { font-size: 10pt; }
+.quote-sheet .qs-vert { line-height: 1; }
+.quote-sheet .qs-customer { font-size: 11pt; }
+.quote-sheet .qs-cust-name { display: inline-block; min-width: 18mm; }
+.quote-sheet .qs-dbl-top { border-top: var(--qs-dbl) double #000 !important; }
+.quote-sheet .qs-dbl-bottom { border-bottom: var(--qs-dbl) double #000 !important; }
+.quote-sheet .qs-head th { font-size: 11pt; font-weight: bold; }
+.quote-sheet .qs-head th { line-height: 1.05; }
+.quote-sheet .qs-head th.qs-h12 { font-size: 12pt; }
+.quote-sheet .qs-item td { font-size: 10pt; font-weight: normal; white-space: nowrap; text-overflow: clip; }
+.quote-sheet .qs-item td.qs-no { font-weight: bold; }
+.quote-sheet .qs-item td.qs-r { text-align: right; padding-right: 1.4mm; font-variant-numeric: tabular-nums; }
+.quote-sheet .qs-item td.qs-note { white-space: normal; font-size: 9pt; line-height: 1.15; }
+.quote-sheet .qs-total-label { font-size: 11pt; }
+.quote-sheet .qs-total { font-size: 16pt; }
+.quote-sheet .qs-total-krw { letter-spacing: 0.02em; }
+.quote-sheet .qs-total-num { display: block; font-size: 10pt; margin-top: 0.6mm; font-variant-numeric: tabular-nums; }
+.quote-sheet .qs-memo { vertical-align: top !important; text-align: left !important; padding: 2.5mm 3mm !important; }
+.quote-sheet .qs-memo-text {
+  white-space: pre-wrap;
+  font-size: 10.5pt;
+  font-weight: normal;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.quote-sheet .qs-pageno { position: absolute; bottom: 7mm; right: 15mm; font-size: 8pt; font-weight: normal; color: #333; }
+.quote-sheet .qs-cont-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 1mm 3mm; font-size: 11pt; }
+.quote-sheet .qs-cont-head strong { font-family: "함초롬바탕", "HCR Batang", "바탕", Batang, serif; font-size: 16pt; }
+.quote-sheet .qs-cont-head span { font-size: 9.5pt; font-weight: normal; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .quote-sheet .qs-page { box-shadow: none !important; margin: 0 !important; }
+}
