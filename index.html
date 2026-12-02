@@ -23,6 +23,7 @@
     <script src="vendor/jszip-3.10.1.min.js" defer></script>
     <script src="vendor/chart-4.4.0.umd.js" defer></script>
     <link rel="stylesheet" href="styles.css?v=v77-18-month-end-print-compact-readable-20260826" />
+    <link rel="stylesheet" href="css/work-report-sheet.css?v=v81" />
     <link rel="stylesheet" href="css/quote-sheet.css?v=v80" />
     <link rel="stylesheet" href="css/app-theme.css?v=v80" media="screen" />
   </head>
@@ -2011,6 +2012,57 @@
               </table>
             </div>
           </section>
+          <!-- 업무보고서 (업무보고서.xlsx 양식, v81) — 재고·매출에 영향 없음 -->
+          <section class="card wr-card" id="wr-section" aria-labelledby="wr-heading">
+            <div class="wr-head">
+              <div>
+                <h3 id="wr-heading"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> 업무보고서</h3>
+                <p class="wr-sub">업무보고서 양식 그대로 A4 한 장으로 인쇄됩니다. 결재란 4칸(직함·이름)은 자유롭게 바꿀 수 있습니다.</p>
+              </div>
+              <div class="wr-actions">
+                <span class="wr-status" id="wr-status">새 보고서</span>
+                <button type="button" class="btn btn-o btn-sm" id="wr-new"><i class="fa-solid fa-plus" aria-hidden="true"></i> 새로 작성</button>
+                <button type="button" class="btn btn-o btn-sm" id="wr-print"><i class="fa-solid fa-print" aria-hidden="true"></i> 인쇄</button>
+                <button type="button" class="btn btn-p btn-sm" id="wr-save"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> 저장</button>
+              </div>
+            </div>
+            <div class="wr-grid">
+              <div class="wr-form">
+                <div class="wr-fields">
+                  <label class="wr-field"><span>작성일</span><input type="date" id="wr-date" /></label>
+                  <label class="wr-field"><span>작성자</span><input type="text" id="wr-author" maxlength="60" autocomplete="off" /></label>
+                  <label class="wr-field wr-span2"><span>업무명</span><input type="text" id="wr-title" maxlength="120" autocomplete="off" placeholder="예: 12월 부품 발주 및 재고 점검" /></label>
+                </div>
+                <div class="wr-approvers">
+                  <div class="wr-approvers-head"><span>결재란</span><small>직함과 이름을 바꿀 수 있습니다(이름은 서명칸 아래에 작게 인쇄)</small></div>
+                  <div class="wr-approver-grid" id="wr-approvers">
+                    <div class="wr-approver"><input type="text" data-ap="0" data-k="title" maxlength="20" aria-label="결재 1 직함" /><input type="text" data-ap="0" data-k="name" maxlength="30" placeholder="이름(선택)" aria-label="결재 1 이름" /></div>
+                    <div class="wr-approver"><input type="text" data-ap="1" data-k="title" maxlength="20" aria-label="결재 2 직함" /><input type="text" data-ap="1" data-k="name" maxlength="30" placeholder="이름(선택)" aria-label="결재 2 이름" /></div>
+                    <div class="wr-approver"><input type="text" data-ap="2" data-k="title" maxlength="20" aria-label="결재 3 직함" /><input type="text" data-ap="2" data-k="name" maxlength="30" placeholder="이름(선택)" aria-label="결재 3 이름" /></div>
+                    <div class="wr-approver"><input type="text" data-ap="3" data-k="title" maxlength="20" aria-label="결재 4 직함" /><input type="text" data-ap="3" data-k="name" maxlength="30" placeholder="이름(선택)" aria-label="결재 4 이름" /></div>
+                  </div>
+                </div>
+                <label class="wr-field"><span>보고 내용</span><textarea id="wr-content" rows="9" maxlength="20000"></textarea></label>
+                <label class="wr-field"><span>건의 사항</span><textarea id="wr-suggestion" rows="5" maxlength="20000"></textarea></label>
+              </div>
+              <div class="wr-preview">
+                <div class="wr-preview-head">인쇄 미리보기</div>
+                <div class="wr-preview-viewport" id="wr-preview-viewport"><iframe id="wr-preview" class="wr-preview-frame" src="work-report-print.html?v=v81&amp;mode=preview" title="업무보고서 인쇄 미리보기" tabindex="-1" scrolling="no"></iframe></div>
+              </div>
+            </div>
+            <div class="wr-list">
+              <div class="wr-list-head">
+                <strong>저장된 업무보고서 <span id="wr-count">0</span>건</strong>
+                <input type="search" id="wr-search" placeholder="업무명·작성자·내용 검색" />
+              </div>
+              <div class="tbl-wrap">
+                <table class="wr-table">
+                  <thead><tr><th style="width:110px">작성일</th><th>업무명</th><th style="width:110px">작성자</th><th style="width:220px">관리</th></tr></thead>
+                  <tbody id="wr-list-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </div>
         <!-- ============================================================
              견적서 작성 (v80 신규) — 견적서.hwp 양식 그대로 A4 출력
@@ -2334,6 +2386,6 @@
       </div>
     </div>
 
-    <script src="dist/app.min.js?v=2c3e757c07" defer></script>
+    <script src="dist/app.min.js?v=6ff491c3d1" defer></script>
   </body>
 </html>

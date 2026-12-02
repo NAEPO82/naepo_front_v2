@@ -1,0 +1,25 @@
+/* 업무보고서 인쇄 양식(업무보고서.xlsx: 맑은 고딕 11.5pt, 제목 18pt, 가는 실선) */
+.wr-sheet .wrs-page { width: 210mm; height: 297mm; box-sizing: border-box; padding: 9mm 0 0; background: #fff; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }
+.wr-sheet .wrs-table { border-collapse: collapse; table-layout: fixed; font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif; font-size: 12.5pt; color: #000; }
+.wr-sheet .wrs-table td { padding: 0 1.2mm; vertical-align: middle; border: 0; overflow: hidden; line-height: 1.3; }
+.wr-sheet .wrs-title { text-align: center; font-size: 20pt; font-weight: 400; letter-spacing: 0; }
+.wr-sheet .wrs-lbl { text-align: right; padding-right: 2.5mm !important; white-space: nowrap; }
+.wr-sheet .wrs-val { text-align: left; white-space: nowrap; }
+.wr-sheet .wrs-date { padding-left: 4mm !important; }
+.wr-sheet .wrs-blank { white-space: pre; }
+.wr-sheet .wrs-gyeol { text-align: center; line-height: 1.1; padding: 0 !important; }
+.wr-sheet .wrs-ap-title { text-align: center; white-space: nowrap; }
+.wr-sheet .wrs-sign { text-align: center; vertical-align: bottom !important; padding-bottom: 1.5mm !important; font-size: 10pt; }
+.wr-sheet .wrs-side { text-align: center; padding: 0 !important; }
+.wr-sheet .wrs-body { vertical-align: top !important; padding: 2.5mm 3mm !important; }
+.wr-sheet .wrs-text { white-space: pre-wrap; word-break: break-all; font-size: 11.5pt; line-height: 1.55; max-height: 100%; }
+.wr-sheet .wrs-box { border: 0.3mm solid #000 !important; }
+.wr-sheet .wrs-bl { border-left: 0.3mm solid #000 !important; }
+.wr-sheet .wrs-br { border-right: 0.3mm solid #000 !important; }
+.wr-sheet .wrs-bt { border-top: 0.3mm solid #000 !important; }
+.wr-sheet .wrs-bb { border-bottom: 0.3mm solid #000 !important; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .wr-sheet .wrs-page { break-after: avoid; page-break-after: avoid; }
+}

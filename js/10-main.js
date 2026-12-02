@@ -2725,6 +2725,10 @@
               subsidyProjectRegistry: data.subsidyProjectRegistry,
               dailySettlements: data.dailySettlements,
               restoreHistory: data.restoreHistory,
+              excelLog: data.excelLog,
+              quotations: data.quotations,
+              quoteSuppliers: data.quoteSuppliers,
+              workReports: data.workReports,
               mode: "merge",
             }),
           });

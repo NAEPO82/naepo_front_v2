@@ -26,4 +26,5 @@
 56-records-monthly-pdf.js
 quote-sheet.js
 60-quotation.js
+62-work-report.js
 70-shell.js

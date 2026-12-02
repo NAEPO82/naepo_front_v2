@@ -661,3 +661,41 @@ html body #main-content .records-table td.records-output-cell, html body #main-c
 html body #main-content .records-table .ibtns-output { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 html body #main-content .records-table .ibtns-output .ibtn, html body #main-content .records-table .ibtns-manage .ibtn { padding: 4px 3px !important; font-size: 11.5px !important; gap: 3px !important; overflow: hidden; text-overflow: ellipsis; }
 html body #main-content .records-table td:nth-child(7) { white-space: normal !important; }
+
+/* ---------- 업무보고서(발주서 화면 하단) ---------- */
+html body #main-content .wr-card { margin-top: 16px; }
+.wr-card .wr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.wr-card .wr-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--n-900); display: flex; align-items: center; gap: 8px; }
+.wr-card .wr-sub { margin: 4px 0 0; color: var(--n-500); font-size: 13px; }
+.wr-card .wr-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.wr-card .wr-status { font-size: 12.5px; color: var(--n-500); margin-right: 4px; }
+.wr-card .wr-status.wr-dirty { color: var(--warn-600); font-weight: 600; }
+.wr-card .wr-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.wr-card .wr-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.wr-card .wr-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.wr-card .wr-span2 { grid-column: span 2; }
+.wr-card .wr-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.wr-card .wr-field > span { font-size: 12.5px; font-weight: 600; color: var(--n-600); }
+html body #main-content .wr-card input[type="text"], html body #main-content .wr-card input[type="date"], html body #main-content .wr-card input[type="search"] { height: 38px !important; }
+html body #main-content .wr-card textarea { min-height: 110px; line-height: 1.6; resize: vertical; padding: 10px 12px; }
+.wr-card .wr-approvers { border: 1px solid var(--n-200); border-radius: var(--r-md); padding: 10px 12px; background: var(--n-25, #fcfcfd); }
+.wr-card .wr-approvers-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.wr-card .wr-approvers-head span { font-size: 12.5px; font-weight: 700; color: var(--n-700); }
+.wr-card .wr-approvers-head small { font-size: 11.5px; color: var(--n-500); }
+.wr-card .wr-approver-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.wr-card .wr-approver { display: flex; flex-direction: column; gap: 4px; }
+html body #main-content .wr-card .wr-approver input[data-k="title"] { text-align: center; font-weight: 700; }
+html body #main-content .wr-card .wr-approver input[data-k="name"] { text-align: center; height: 32px !important; font-size: 12.5px; }
+.wr-card .wr-preview { position: sticky; top: calc(var(--top-h, 60px) + 12px); }
+.wr-card .wr-preview-head { font-size: 12.5px; font-weight: 600; color: var(--n-600); margin-bottom: 6px; }
+.wr-card .wr-preview-viewport { position: relative; overflow: hidden; background: var(--n-100); border-radius: var(--r-md); }
+.wr-card .wr-preview-frame { display: block; border: 0; background: transparent; transform-origin: top left; }
+.wr-card .wr-list { margin-top: 18px; }
+.wr-card .wr-list-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+html body #main-content .wr-card .wr-list-head input { width: 260px; max-width: 100%; }
+.wr-card .wr-table { width: 100%; }
+.wr-card .wr-row-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.wr-card .wr-del { color: var(--bad-600) !important; }
+.wr-card .wr-empty { text-align: center; color: var(--n-400); padding: 24px 10px !important; }
+@media (max-width: 1200px) { .wr-card .wr-grid { grid-template-columns: minmax(0, 1fr); } .wr-card .wr-preview { position: static; max-width: 420px; } }
+@media (max-width: 640px) { .wr-card .wr-fields { grid-template-columns: minmax(0, 1fr); } .wr-card .wr-span2 { grid-column: auto; } .wr-card .wr-approver-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
