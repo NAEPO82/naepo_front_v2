@@ -1,4 +1,4 @@
-/* 업무보고서(발주서 화면 하단) — 작성·저장·목록·인쇄. 서버: /api/work-reports */
+/* 업무보고서(독립 메뉴) — 작성·저장·목록·인쇄. 서버: /api/work-reports */
 (function () {
   "use strict";
   var API = (window.NAEPO && window.NAEPO.config.apiBase) || "";
@@ -139,10 +139,10 @@
     frame = document.createElement("iframe");
     frame.id = "wr-print-frame"; frame.title = "업무보고서 인쇄"; frame.setAttribute("aria-hidden", "true");
     frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
-    frame.src = "work-report-print.html?v=v81";
+    frame.src = "work-report-print.html?v=v82";
     frame.onload = function () {
       try { frame.contentWindow.NaepoWorkReportPrint.renderAndPrint(data); }
-      catch (e) { window.NaepoWorkReportPrintData = data; window.open("work-report-print.html?v=v81", "_blank"); }
+      catch (e) { window.NaepoWorkReportPrintData = data; window.open("work-report-print.html?v=v82", "_blank"); }
     };
     document.body.appendChild(frame);
   }
@@ -159,7 +159,7 @@
     if (copy) { r.id = ""; r.reportDate = todayKst(); delete r.updatedAt; delete r.createdAt; }
     fill(r);
     if (copy) { state.dirty = true; renderStatus("복사본 — 저장하면 새 보고서로 저장됩니다"); }
-    $("wr-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function removeReport(id) {
     var r = state.list.find(function (x) { return String(x.id) === String(id); }); if (!r) return;
@@ -213,28 +213,15 @@
       else if (act === "del") removeReport(id);
       else if (act === "print") { var r = state.list.find(function (x) { return String(x.id) === String(id); }); if (r) { var keep = state.current; var keepDirty = state.dirty; fill(JSON.parse(JSON.stringify(r))); printReport(); if (keepDirty) { fill(keep); state.dirty = true; renderStatus(); } } }
     });
-    // 왼쪽 메뉴 "업무보고서": 발주서 화면을 열고 맨 아래 업무보고서로 이동
+    // 왼쪽 메뉴 "업무보고서" — 독립 화면
     var menuBtn = $("tab-workreport");
     if (menuBtn) {
-      menuBtn.addEventListener("click", function () {
-        var orderTab = $("tab-order");
-        if (orderTab) orderTab.click();
-        setTimeout(function () {
-          if (orderTab) orderTab.classList.remove("on");
-          menuBtn.classList.add("on");
-          ensureLoaded();
-          var go = function () { var el = $("wr-section"); var top = el.getBoundingClientRect().top + window.pageYOffset - 76; window.scrollTo(0, Math.max(0, top)); };
-          go(); setTimeout(go, 350);
-          if (location.hash !== "#workreport") history.replaceState({ tab: "order" }, "", "#workreport");
-        }, 60);
-      });
-      document.querySelectorAll("nav .tab").forEach(function (t) {
-        if (t !== menuBtn) t.addEventListener("click", function () { menuBtn.classList.remove("on"); });
-      });
-      if (location.hash === "#workreport") setTimeout(function () { if (window.NAEPO.getToken()) menuBtn.click(); }, 800);
+      menuBtn.addEventListener("click", function () { if (window.NaepoShowTab) window.NaepoShowTab("workreport"); ensureLoaded(); setTimeout(fitPreview, 50); });
+      window.addEventListener("popstate", function (e) { if (e.state && e.state.tab === "workreport") ensureLoaded(); });
+      if (location.hash === "#workreport" && window.NAEPO.getToken()) setTimeout(function () { if (window.NaepoShowTab) window.NaepoShowTab("workreport", false); ensureLoaded(); }, 0);
     }
-    // 발주서 화면이 보일 때 처음 한 번 불러오기
-    var page = $("page-order");
+    // 업무보고서 화면이 보일 때 처음 한 번 불러오기
+    var page = $("page-workreport");
     var check = function () { if (page && page.style.display !== "none" && window.NAEPO.getToken()) { ensureLoaded(); if (state.current) fitPreview(); } };
     if (page) new MutationObserver(check).observe(page, { attributes: true, attributeFilter: ["style", "class"] });
     check();

@@ -1895,6 +1895,7 @@
       subsidy: "page-subsidy",
       daily: "page-daily-report",
       quote: "page-quote",
+      workreport: "page-workreport",
     };
     (Object.keys(n).forEach((e) => {
       (document.getElementById("tab-" + e).classList.toggle("on", e === t),

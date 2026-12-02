@@ -12,7 +12,8 @@
 .wr-sheet .wrs-sign { text-align: center; vertical-align: bottom !important; padding-bottom: 1.5mm !important; font-size: 10pt; }
 .wr-sheet .wrs-side { text-align: center; padding: 0 !important; }
 .wr-sheet .wrs-body { vertical-align: top !important; padding: 2.5mm 3mm !important; }
-.wr-sheet .wrs-text { white-space: pre-wrap; word-break: break-all; font-size: 11.5pt; line-height: 1.55; max-height: 100%; }
+.wr-sheet .wrs-text { white-space: pre-wrap; word-break: break-all; font-size: 11.5pt; line-height: 1.55; overflow: hidden; box-sizing: border-box; }
+.wr-sheet .wrs-labels { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; overflow: hidden; }
 .wr-sheet .wrs-box { border: 0.3mm solid #000 !important; }
 .wr-sheet .wrs-bl { border-left: 0.3mm solid #000 !important; }
 .wr-sheet .wrs-br { border-right: 0.3mm solid #000 !important; }

@@ -251,17 +251,17 @@ html body #main-content .tbl-wrap {
   box-shadow: none !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch;
 }
 html body #main-content .tbl-wrap table { border-collapse: separate !important; border-spacing: 0 !important; width: 100%; }
-html body #main-content table thead th {
+html body #main-content table:not(.order-sheet *):not(#print-overlay *):not(.daily-print-sheet *) thead th {
   background: var(--n-50) !important; color: var(--n-600) !important; font-size: 12px !important; font-weight: 600 !important;
   letter-spacing: 0 !important; text-transform: none !important; border-bottom: 1px solid var(--n-200) !important; border-top: 0 !important;
   padding: 10px 10px !important; height: 40px; white-space: nowrap;
 }
-html body #main-content table tbody td {
+html body #main-content table:not(.order-sheet *):not(#print-overlay *):not(.daily-print-sheet *) tbody td {
   border-bottom: 1px solid var(--n-100) !important; font-size: 13px !important; color: var(--n-800) !important;
   padding: 8px 10px !important; vertical-align: middle !important; background: transparent;
 }
-html body #main-content table tbody tr:last-child td { border-bottom: 0 !important; }
-html body #main-content table tbody tr:hover td { background: var(--n-25) !important; }
+html body #main-content table:not(.order-sheet *):not(#print-overlay *):not(.daily-print-sheet *) tbody tr:last-child td { border-bottom: 0 !important; }
+html body #main-content table:not(.order-sheet *):not(#print-overlay *):not(.daily-print-sheet *) tbody tr:hover td { background: var(--n-25) !important; }
 html body #main-content .empty-td, html body #main-content td.empty { color: var(--n-400) !important; text-align: center !important; padding: 28px 10px !important; }
 
 /* 거래내역: 출력 버튼 6개를 세로로 쌓던 것을 가로로 배치해 행 높이를 줄인다 */
