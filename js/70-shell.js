@@ -13,6 +13,7 @@
     "tab-customer": "거래처 관리·외상 수금",
     "tab-inventory": "재고 현황·입출고 기록",
     "tab-order": "발주서 작성·입고 처리",
+    "tab-workreport": "업무보고서 작성·결재란·A4 인쇄",
     "tab-repair": "고장·수리 접수",
     "tab-subsidy": "보조사업 대상자·서류 진행",
     "tab-daily": "일일·월말 정산 보고",
