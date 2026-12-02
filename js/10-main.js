@@ -2739,15 +2739,23 @@
         } catch (error) { I("복원 실패", error.message); }
       }, () => {});
     }),
-    document.getElementById("admin-btn-email-backup") && document.getElementById("admin-btn-email-backup").addEventListener("click", async () => {
+    document.getElementById("admin-btn-email-backup") && document.getElementById("admin-btn-email-backup").addEventListener("click", async (ev) => {
+      const btn = ev.currentTarget;
+      if (btn.dataset.busy === "1") return;
+      const small = btn.querySelector("small");
+      const prevText = small ? small.textContent : "";
+      btn.dataset.busy = "1"; btn.disabled = true; btn.style.opacity = "0.6";
+      if (small) small.textContent = "전송 중… (최대 1분)";
       try {
         const result = await adminJson("/api/admin/backup/email", { method: "POST", body: JSON.stringify({}) });
         if (result && result.skipped && result.reason === "running") {
           I("이메일 백업 진행 중", result.message || "이미 이전 이메일 백업 전송이 진행 중입니다. 잠시 후 다시 시도해주세요.");
         } else {
-          I("수동 이메일 백업 전송", result && result.message ? result.message : "백업 메일 전송을 요청했습니다.");
+          const cnt = result && result.mailCount > 1 ? `\n(용량이 커서 ${result.mailCount}통으로 나눠 보냈습니다)` : "";
+          I("수동 이메일 백업 전송", (result && result.message ? result.message : "백업 메일 전송을 요청했습니다.") + cnt);
         }
       } catch (error) { I("이메일 백업 실패", error.message); }
+      finally { btn.dataset.busy = ""; btn.disabled = false; btn.style.opacity = ""; if (small) small.textContent = prevText; }
     }),
     document.getElementById("admin-btn-save-current") && document.getElementById("admin-btn-save-current").addEventListener("click", async () => {
       S("현재 데이터 전체저장", "현재 화면/서버에 남아있는 데이터를 JSON 미러와 PostgreSQL에 강제로 저장합니다.\n삭제한 데이터가 업데이트 후 다시 살아나는 문제를 줄이기 위한 기능입니다. 계속할까요?", async () => {
