@@ -78,9 +78,36 @@
     return new Response(JSON.stringify({ error: message }), { status: status, headers: { "Content-Type": "application/json" } });
   }
 
+  // ---------------- GET 중복 요청 합치기 ----------------
+  // 로그인 직후 여러 화면이 같은 목록(거래내역 5번, 수리기록 4번 등)을 동시에 받아 가던 것을 한 번으로 합친다.
+  // 짧게(4초)만 재사용하고, 저장·수정·삭제 요청이 나가면 즉시 비운다.
+  var GET_CACHE_MS = 4000;
+  var getCache = new Map();
+  function clearGetCache() { getCache.clear(); }
+
   // ---------------- fetch 호환 HTTP ----------------
   async function http(url, init) {
     if (!isApiUrl(url)) return nativeFetch(url, init);
+    var m0 = String((init && init.method) || "GET").toUpperCase();
+    var h0 = toHeaderObject(init && init.headers);
+    if (m0 === "GET" && !headerKey(h0, "X-Admin-Password") && !(init && init.signal)) {
+      var key = String(url) + "|" + (getToken() || "");
+      var hit = getCache.get(key);
+      if (hit && Date.now() - hit.at < GET_CACHE_MS) return (await hit.promise).clone();
+      var entry = { at: Date.now(), promise: null };
+      entry.promise = httpRaw(url, init).then(function (res) {
+        if (!res.ok) getCache.delete(key);
+        return res;
+      }, function (err) { getCache.delete(key); throw err; });
+      getCache.set(key, entry);
+      return (await entry.promise).clone();
+    }
+    if (m0 !== "GET" && m0 !== "HEAD") clearGetCache();
+    try { return await httpRaw(url, init); }
+    finally { if (m0 !== "GET" && m0 !== "HEAD") clearGetCache(); }
+  }
+
+  async function httpRaw(url, init) {
     init = Object.assign({}, init || {});
     var method = String(init.method || "GET").toUpperCase();
     var headers = toHeaderObject(init.headers);
