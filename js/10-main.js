@@ -417,7 +417,23 @@
       (document.getElementById("premium-injected-frame").innerHTML = ""),
       $());
   }
+  // 저장 버튼 연타·더블클릭으로 명세서가 2개 생기지 않도록: 저장 중엔 다시 누를 수 없고,
+  // 같은 작성 건은 같은 ID로 보내 서버가 중복을 거절한다(이미 저장된 건은 성공으로 처리).
+  let saveBusy = false;
+  let draftId = null;
   async function T() {
+    if (saveBusy) return;
+    saveBusy = true;
+    const btn = document.getElementById("save-btn");
+    const prevHtml = btn ? btn.innerHTML : "";
+    if (btn) { btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 저장 중…'; }
+    try { await saveRecordCore(); }
+    finally {
+      saveBusy = false;
+      if (btn) { btn.disabled = false; btn.style.opacity = ""; if (btn.innerHTML.indexOf("저장 중") !== -1) btn.innerHTML = prevHtml; }
+    }
+  }
+  async function saveRecordCore() {
     const supplierPills = document.getElementById("supplier-pills");
     supplierPills && supplierPills.classList.remove("bad");
     document.getElementById("e-supplier").textContent = "";
@@ -485,10 +501,12 @@
     const E = {
       id:
         r ||
-        "rec_" +
+        draftId ||
+        (draftId =
+          "rec_" +
           Date.now().toString(36) +
           "_" +
-          Math.random().toString(36).slice(2, 9),
+          Math.random().toString(36).slice(2, 9)),
       date: e.value,
       author: document.getElementById("f-author").value.trim() || "현장기사",
       supplier: u,
@@ -520,8 +538,13 @@
             (q(), (y = 1), C(), J(editReturnTab || "list"));
           }));
       } else
-        (await w("/api/records", { method: "POST", body: JSON.stringify(E) }),
-          t.unshift(E),
+        (await w("/api/records", { method: "POST", body: JSON.stringify(E) }).catch((err) => {
+          // 앞선 요청이 이미 저장됐는데 응답만 늦게 온 경우(409 같은 ID) → 저장 성공으로 본다
+          if (err && (err.status === 409 || /이미 존재하는 ID/.test(err.message || ""))) return null;
+          throw err;
+        }),
+          (draftId = null),
+          t.some((x) => x.id === E.id) || t.unshift(E),
           I(
             "저장 완료",
             "거래 명세 내역이 서버에 저장되고, 작성 화면이 초기화되었습니다.",
