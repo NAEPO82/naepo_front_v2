@@ -1220,6 +1220,8 @@
             b.amount.toLocaleString() +
             '</td><td class="tfs-ir">' +
             b.tax.toLocaleString() +
+            '</td><td class="tfs-ir tfs-isum">' +
+            ((Number(b.amount) || 0) + (Number(b.tax) || 0)).toLocaleString() +
             '</td><td class="tfs-ic" style="font-size:9px;">' +
             (b ? n(b.note || "") : "") +
             "</td></tr>";
@@ -1227,7 +1229,7 @@
           f +=
             '<tr><td class="tfs-ic">' +
             v +
-            "</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>";
+            "</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>";
       }
       return (
         '<div class="tfs ' +
@@ -1265,7 +1267,7 @@
         l +
         '일</td><td class="tfs-mid-k">요청사항</td><td class="tfs-mid-r">' +
         (requestNote || "&nbsp;") +
-        '</td></tr></table><table class="tfs-item-table"><colgroup><col style="width:8%"/><col style="width:24%"/><col style="width:10%"/><col style="width:7%"/><col style="width:13%"/><col style="width:16%"/><col style="width:12%"/><col style="width:10%"/></colgroup><tr><td class="tfs-ih">월&nbsp;일</td><td class="tfs-ih">품&nbsp;&nbsp;목</td><td class="tfs-ih">규&nbsp;격</td><td class="tfs-ih">수&nbsp;량</td><td class="tfs-ih">단&nbsp;가</td><td class="tfs-ih">공급가액</td><td class="tfs-ih">세&nbsp;액</td><td class="tfs-ih">비&nbsp;고</td></tr>' +
+        '</td></tr></table><table class="tfs-item-table"><colgroup><col style="width:7%"/><col style="width:20%"/><col style="width:8%"/><col style="width:6%"/><col style="width:12%"/><col style="width:13%"/><col style="width:10%"/><col style="width:13%"/><col style="width:11%"/></colgroup><tr><td class="tfs-ih">월&nbsp;일</td><td class="tfs-ih">품&nbsp;&nbsp;목</td><td class="tfs-ih">규&nbsp;격</td><td class="tfs-ih">수&nbsp;량</td><td class="tfs-ih">단&nbsp;가</td><td class="tfs-ih">공급가액</td><td class="tfs-ih">세&nbsp;액</td><td class="tfs-ih">합&nbsp;계</td><td class="tfs-ih">비&nbsp;고</td></tr>' +
         f +
         '</table><table class="tfs-pay-table" style="table-layout:fixed;"><colgroup><col style="width:18%"/><col style="width:10%"/><col style="width:11%"/><col style="width:11%"/><col style="width:14%"/><col style="width:12%"/><col style="width:24%"/></colgroup>' +
         ((y = t.payMethod || ""),
