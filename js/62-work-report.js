@@ -139,10 +139,10 @@
     frame = document.createElement("iframe");
     frame.id = "wr-print-frame"; frame.title = "업무보고서 인쇄"; frame.setAttribute("aria-hidden", "true");
     frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
-    frame.src = "work-report-print.html?v=v82";
+    frame.src = "work-report-print.html?v=v84";
     frame.onload = function () {
       try { frame.contentWindow.NaepoWorkReportPrint.renderAndPrint(data); }
-      catch (e) { window.NaepoWorkReportPrintData = data; window.open("work-report-print.html?v=v82", "_blank"); }
+      catch (e) { window.NaepoWorkReportPrintData = data; window.open("work-report-print.html?v=v84", "_blank"); }
     };
     document.body.appendChild(frame);
   }

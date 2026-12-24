@@ -179,8 +179,9 @@
       naepo_subsidy_project_registry: "subsidyProjectRegistry",
       naepo_daily_settlements: "dailySettlements",
       naepo_restore_history: "restoreHistory",
+      naepo_work_meetings: "workMeetings",
     };
-    const parsed = { records: [], customers: [], groups: [], parts: [], inventoryLog: [], printLog: [], orderLog: [], repairLog: [], subsidyProjects: [], subsidyProjectRegistry: [], dailySettlements: [], restoreHistory: [] };
+    const parsed = { records: [], customers: [], groups: [], parts: [], inventoryLog: [], printLog: [], orderLog: [], repairLog: [], subsidyProjects: [], subsidyProjectRegistry: [], dailySettlements: [], restoreHistory: [], workMeetings: [] };
     const lines = String(sqlText || "").split(/\r?\n/);
     for (const line of lines) {
       const m = line.match(/^\s*INSERT\s+INTO\s+(naepo_[a-z_]+)\s*\(([^)]*)\)\s*VALUES\s*\((.*)\)\s*;\s*$/i);
@@ -1921,6 +1922,7 @@
       daily: "page-daily-report",
       quote: "page-quote",
       workreport: "page-workreport",
+      workmeeting: "page-workmeeting",
     };
     (Object.keys(n).forEach((e) => {
       (document.getElementById("tab-" + e).classList.toggle("on", e === t),
@@ -2755,6 +2757,7 @@
               quotations: data.quotations,
               quoteSuppliers: data.quoteSuppliers,
               workReports: data.workReports,
+              workMeetings: data.workMeetings,
               mode: "merge",
             }),
           });

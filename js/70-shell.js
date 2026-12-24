@@ -17,6 +17,7 @@
     "tab-repair": "고장·수리 접수",
     "tab-subsidy": "보조사업 대상자·서류 진행",
     "tab-daily": "일일·월말 정산 보고",
+    "tab-workmeeting": "직원별 회의 내용·A4 인쇄",
   };
   function update() {
     if (!titleEl) return;

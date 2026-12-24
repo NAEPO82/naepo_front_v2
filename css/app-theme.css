@@ -699,3 +699,18 @@ html body #main-content .wr-card .wr-list-head input { width: 260px; max-width: 
 .wr-card .wr-empty { text-align: center; color: var(--n-400); padding: 24px 10px !important; }
 @media (max-width: 1200px) { .wr-card .wr-grid { grid-template-columns: minmax(0, 1fr); } .wr-card .wr-preview { position: static; max-width: 420px; } }
 @media (max-width: 640px) { .wr-card .wr-fields { grid-template-columns: minmax(0, 1fr); } .wr-card .wr-span2 { grid-column: auto; } .wr-card .wr-approver-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 업무회의(업무보고서 화면 모양을 함께 씀) */
+.wr-card .wm-date-field { max-width: 220px; }
+.wr-card .wm-members { display: flex; flex-direction: column; gap: 10px; }
+.wr-card .wm-member { border: 1px solid var(--n-200); border-radius: var(--r-md); padding: 10px 12px; background: var(--n-25, #fcfcfd); }
+.wr-card .wm-member-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+html body #main-content .wr-card .wm-member-head input { width: 120px; min-width: 0; font-weight: 700; }
+html body #main-content .wr-card .wm-member-head input.wm-title { width: 90px; font-weight: 500; }
+.wr-card .wm-remove { margin-left: auto; flex: none; }
+.wr-card .wm-member-body { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; }
+html body #main-content .wr-card .wm-member-body textarea { min-height: 92px; }
+.wr-card .wm-add { align-self: flex-start; }
+.wr-card .wm-overflow { margin: 0 0 6px; font-size: 12.5px; color: var(--bad-600); font-weight: 600; }
+@media (max-width: 640px) { .wr-card .wm-member-body { grid-template-columns: minmax(0, 1fr); } html body #main-content .wr-card .wm-member-body textarea.wm-note { min-height: 52px; height: 52px; } }
+.wr-card .wm-table td { overflow-wrap: anywhere; }
+@media (max-width: 760px) { html body #main-content .wr-card .wm-table { min-width: 620px; } }

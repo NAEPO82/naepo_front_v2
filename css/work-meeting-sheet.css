@@ -1,0 +1,23 @@
+/* 일일 업무 회의 인쇄 양식(업무회의 hwpx: A4, 여백 위 15/좌우 10mm, 가는 실선 0.12mm) — 위치는 원본 수치(HWPUNIT→mm) */
+.wm-sheet .wms-page { position: relative; width: 210mm; height: 297mm; box-sizing: border-box; background: #fff; overflow: hidden; color: #000; font-family: "한컴 윤고딕 760", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif; font-size: 12pt; line-height: 1.5; }
+.wm-sheet .wms-page > * { position: absolute; }
+.wm-sheet .wms-logo { left: 13.2mm; top: 15mm; width: 26.37mm; height: 13.78mm; }
+.wm-sheet .wms-title { left: 57.2mm; top: 19mm; width: 100mm; text-align: center; font-size: 21pt; line-height: 10mm; color: #0000ff; white-space: nowrap; }
+.wm-sheet .wms-date { right: 11.3mm; top: 32.4mm; font-size: 13pt; line-height: 6mm; color: #0000ff; white-space: pre; }
+.wm-sheet .wms-table { left: 11mm; top: 43.5mm; width: 189.67mm; border-collapse: collapse; table-layout: fixed; }
+.wm-sheet .wms-table td, .wm-sheet .wms-table th { box-sizing: border-box; border: 0.12mm solid #000; padding: 0; font-weight: 400; overflow: hidden; }
+.wm-sheet .wms-table th { height: 10.52mm; font-size: 12pt; text-align: center; vertical-align: middle; }
+.wm-sheet .wms-name { text-align: center; vertical-align: middle; }
+.wm-sheet .wms-name div { font-size: 11pt; line-height: 1.12; }
+.wm-sheet .wms-name i { display: block; font-style: normal; }
+.wm-sheet .wms-name i.wms-gap { height: 0.55em; }
+.wm-sheet .wms-cell { vertical-align: top; text-align: left; }
+.wm-sheet .wms-text { box-sizing: border-box; padding: 1.4mm 2mm; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+.wm-sheet .wms-note { padding: 1.4mm 1mm; font-size: 0.85em; }
+.wm-sheet .wms-memo { box-sizing: border-box; left: 10.5mm; width: 189.67mm; border: 0.12mm solid #000; overflow: hidden; }
+.wm-sheet .wms-foot { left: 65.1mm; top: 260.6mm; width: 100mm; text-align: center; color: #1b1760; line-height: 5.4mm; white-space: nowrap; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .wm-sheet .wms-page { break-after: avoid; page-break-after: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
